@@ -82,12 +82,11 @@ el("metricFile").onchange = async event => {
   finally { event.target.value = ""; }
 };
 
-el("exportMetrics").onclick = () => {
+function performanceReport() {
   const runs = selectedRuns();
   const rows = runs.flatMap(run=>run.rows);
   const threshold = el("metricBudget").valueAsNumber;
-  try {
-    if (!rows.length) throw Error("No samples to export.");
+  if (!rows.length) throw Error("No samples to export.");
     const data = {
       source:el("metricMode").value,
       includesPartial:el("partialRuns").checked,
@@ -99,7 +98,11 @@ el("exportMetrics").onclick = () => {
       runs:runs.map(run=>({recordedAt:new Date(run.at).toISOString(),imported:!!run.imported,
         partial:run.partial,...metrics.measure(run.rows)}))
     };
-    downloadJson("performance.json",data);
+  return data;
+}
+el("exportMetrics").onclick = () => {
+  try {
+    downloadJson("performance.json",performanceReport());
   } catch (error) { el("metricNote").textContent = error.message; }
 };
 
