@@ -75,3 +75,42 @@ test("builds a valid PDF blob with the expected MIME type", async () => {
   assert.ok(content.includes("Test Report"));
 });
 
+
+test("wraps empty and null values without losing a line",()=>{
+  assert.deepEqual(pdf.layout({
+    title:"Empty values",
+    sections:[{name:"Details",columns:["Name"],rows:[[""],[null]]}]
+  })[0].lines.map(line=>line.cells[0]),["","N/A"]);
+});
+
+test("escapes PDF string delimiters and backslashes",()=>{
+  const output=pdf.render("Report (QA)\\Final",{
+    section:"Details",
+    columns:["Name"],
+    sizes:[20],
+    lines:[{cells:["Value (A)\\B"],shade:false}]
+  },1,1);
+  assert.ok(output.includes("Report \\(QA\\)\\\\Final"));
+  assert.ok(output.includes("Value \\(A\\)\\\\B"));
+});
+
+test("keeps multiple sections in their original page order",()=>{
+  const pages=pdf.layout({
+    title:"Sections",
+    sections:[
+      {name:"Overview",columns:["Name"],rows:[["First"]]},
+      {name:"Details",columns:["Name"],rows:[["Second"]]}
+    ]
+  });
+  assert.deepEqual(pages.map(page=>page.section),["Overview","Details"]);
+  assert.equal(pages[0].lines[0].cells[0],"First");
+  assert.equal(pages[1].lines[0].cells[0],"Second");
+});
+
+test("rejects reports exceeding the 500 page limit",()=>{
+  const rows=Array.from({length:16050},(_,i)=>["Row "+i]);
+  assert.throws(()=>pdf.layout({
+    title:"Large report",
+    sections:[{name:"Records",columns:["Name"],rows}]
+  }),/Over 500 pages/);
+});
