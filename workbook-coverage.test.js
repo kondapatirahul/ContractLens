@@ -63,3 +63,47 @@ test("builds workbook metadata and worksheet relationships", async () => {
   assert.ok(content.includes("rId1"));
 });
 
+
+test("keeps finite numbers numeric and non-finite values as text",()=>{
+  const xml=workbook.sheet({
+    columns:["Zero","Negative","Infinity","NaN"],
+    rows:[[0,-12,Infinity,NaN]]
+  });
+  assert.match(xml,/<c r="A2" s="0"><v>0<\/v><\/c>/);
+  assert.match(xml,/<c r="B2" s="0"><v>-12<\/v><\/c>/);
+  assert.match(xml,/<c r="C2" s="0" t="inlineStr">/);
+  assert.match(xml,/<c r="D2" s="0" t="inlineStr">/);
+});
+
+test("caps column widths at 64 characters",()=>{
+  const xml=workbook.sheet({
+    columns:["X".repeat(100)],
+    rows:[["short"]]
+  });
+  assert.ok(xml.includes('width="64"'));
+});
+
+test("creates a valid worksheet for headers without data rows",()=>{
+  const xml=workbook.sheet({
+    columns:["Name","Status"],
+    rows:[]
+  });
+  assert.ok(xml.includes('<row r="1">'));
+  assert.ok(xml.includes('r="A1"'));
+  assert.ok(xml.includes('r="B1"'));
+  assert.ok(xml.includes('autoFilter ref="A1:B1"'));
+});
+
+test("builds multiple worksheets with escaped sheet names",async()=>{
+  const blob=workbook.build({
+    sections:[
+      {name:"Overview",columns:["Count"],rows:[[2]]},
+      {name:'Changes & "Details"',columns:["Field"],rows:[["status"]]}
+    ]
+  });
+  const content=Buffer.from(await blob.arrayBuffer()).toString("utf8");
+  assert.ok(content.includes("xl/worksheets/sheet1.xml"));
+  assert.ok(content.includes("xl/worksheets/sheet2.xml"));
+  assert.ok(content.includes('name="Changes &amp; &quot;Details&quot;"'));
+  assert.ok(content.includes('sheetId="2" r:id="rId2"'));
+});
