@@ -2,7 +2,13 @@ const contracts = (() => {
   const types = ["null","object","array","boolean","string","number","integer"];
   const kind = x => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
   const pointer = (path,key) => path+"/"+String(key).replaceAll("~","~0").replaceAll("/","~1");
-  const keywords = ["minItems","maxItems","minLength","maxLength","minimum","maximum","items","properties","required","additionalProperties","type","title","description"];
+  const keywords = ["enum","const","minItems","maxItems","minLength","maxLength","minimum","maximum","items","properties","required","additionalProperties","type","title","description"];
+
+  function canonical(value) {
+    if (Array.isArray(value)) return "["+value.map(canonical).join(",")+"]";
+    if (kind(value) !== "object") return JSON.stringify(value);
+    return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",")+"}";
+  }
 
   function check(rule, path = "") {
     const fail = key => { throw Error("Invalid or unsupported rule at "+pointer(path,key)); };
@@ -28,6 +34,8 @@ const contracts = (() => {
     for (const key of ["minItems","maxItems","minLength","maxLength"]) {
       if (key in rule && (!Number.isSafeInteger(rule[key]) || rule[key]<0)) fail(key);
     }
+    if ("enum" in rule && (!Array.isArray(rule.enum) || !rule.enum.length ||
+        new Set(rule.enum.map(canonical)).size !== rule.enum.length)) fail("enum");
   }
 
   function validate(schema, value) {
@@ -63,6 +71,8 @@ const contracts = (() => {
         if (n < rule[low]) issue(low,"Minimum size is "+rule[low]);
         if (n > rule[high]) issue(high,"Maximum size is "+rule[high]);
       }
+      if ("const" in rule && canonical(data) !== canonical(rule.const)) issue("const","Unexpected value");
+      if (rule.enum && !rule.enum.some(x=>canonical(x) === canonical(data))) issue("enum","Value outside allowed choices");
     }
     visit(schema,value,"");
     return issues;
