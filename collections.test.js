@@ -20,3 +20,18 @@ test("rejects blank names and invalid JSON",()=>{
   assert.throws(()=>lib.template({...sample,name:" "}));
   assert.throws(()=>lib.template({...sample,method:"POST",body:"{"}));
 });
+
+const env = lib.environment("Test","https://example.test/api/","id=a/b&x=2");
+test("variables are encoded once",()=>{
+  assert.equal(lib.resolve("{{base}}/orders/{{id}}",env),"https://example.test/api/orders/a%2Fb%26x%3D2");
+  assert.equal(lib.resolve(sample.url),sample.url);
+});
+test("rejects missing values and malformed URLs",()=>{
+  for (const url of ["{{base}}/{{unknown}}","{{base}}@other.test/","{{base}}/{{bad-key}}"]) {
+    assert.throws(()=>lib.resolve(url,env));
+  }
+});
+test("rejects duplicate variables, credentials and reserved names",()=>{
+  for (const raw of ["base=x","x=1\nx=2","=none"]) assert.throws(()=>lib.environment("A",sample.url,raw));
+  assert.throws(()=>lib.environment("A","https://a:b@example.test",""));
+});
