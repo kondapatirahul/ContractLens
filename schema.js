@@ -77,6 +77,18 @@ const contracts = (() => {
     visit(schema,value,"");
     return issues;
   }
-  return {validate,check};
+  function draft(value) {
+    const type = kind(value);
+    if (type === "object") {
+      const properties = Object.fromEntries(Object.entries(value).map(([key,x])=>[key,draft(x)]));
+      return {type,properties,required:Object.keys(value)};
+    }
+    if (type === "array" && value.length) {
+      const items = draft(value[0]);
+      if (value.every(x=>validate(items,x).length === 0)) return {type,items};
+    }
+    return {type};
+  }
+  return {validate,check,draft};
 })();
 if (typeof module !== "undefined") module.exports = contracts;
