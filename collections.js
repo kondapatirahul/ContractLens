@@ -71,6 +71,17 @@ const library = (() => {
     return target.href;
   }
 
-  return {template, resolve, environment, search, remove, key, put};
+  function preset(name,base,raw) {
+    const env = environment(name,base,raw);
+    if (env.base.length>2048) throw Error("Base URL exceeds 2048 characters.");
+    return {name:env.name,base:env.base,raw};
+  }
+  function savePreset(rows,item) {
+    const other = rows.filter(x=>x.name.toLowerCase()!==item.name.toLowerCase());
+    if (other.length>=20) throw Error("Limit of 20 environments reached.");
+    return [item,...other];
+  }
+
+  return {template, savePreset, preset, resolve, environment, search, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;
