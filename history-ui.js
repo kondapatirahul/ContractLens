@@ -1,8 +1,12 @@
+let referenceId = null;
 let savedReports = [];
 let refreshNumber = 0;
 function drawHistory() {
   const list = el("savedList");
   list.replaceChildren();
+  el("historyDelta").hidden = true;
+  const reference = savedReports.find(item=>item.id === referenceId);
+  if (!reference) referenceId = null;
   el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
   const matches = archive.search(savedReports,el("findHistory").value,el("riskHistory").value);
   if (savedReports.length) el("historyStatus").textContent = matches.length+" of "+savedReports.length+" saves";
@@ -25,6 +29,22 @@ function drawHistory() {
       if (detail.open && detail.children.length === 1) detail.append(historyTable(entry.rows));
     };
     card.append(detail);
+    const buttons = document.createElement("div");
+    buttons.className = "actions";
+    const ref = document.createElement("button");
+    ref.textContent = entry === reference ? "Remove reference" : "Use as reference";
+    ref.onclick = () => {
+      referenceId = entry === reference ? null : entry.id;
+      drawHistory();
+    };
+    buttons.append(ref);
+    if (reference && reference !== entry) {
+      const compareButton = document.createElement("button");
+      compareButton.textContent = "Compare with "+reference.name;
+      compareButton.onclick = () => showDifference(reference,entry);
+      buttons.append(compareButton);
+    }
+    card.append(buttons);
     list.append(card);
   }
 }
@@ -83,4 +103,21 @@ function historyTable(rows) {
     for (const key of ["status","path","from","to"]) row.insertCell().textContent = item[key];
   }
   return table;
+}
+
+function showDifference(first,second) {
+  const panel = el("historyDelta");
+  panel.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = first.name+" to "+second.name+" (matching by field, change and types)";
+  panel.append(title);
+  const groups = archive.difference(first,second);
+  for (const [key,label] of [["introduced","New"],["repeated","Repeated"],["absent","Only in reference"]]) {
+    const heading = document.createElement("h3");
+    heading.textContent = label+" ("+groups[key].length+")";
+    panel.append(heading);
+    if (groups[key].length) panel.append(historyTable(groups[key]));
+  }
+  panel.hidden = false;
+  panel.scrollIntoView({block:"start"});
 }
