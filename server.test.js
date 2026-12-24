@@ -60,3 +60,48 @@ test("password change invalidates both sessions",async t=>{
   assert.equal((await post("login",data)).status,401);
   assert.equal((await post("login",{...data,password:next})).status,200);
 });
+
+test("sets security headers on API responses",async t=>{
+  const {get}=await setup(t);
+  const response=await get("/api/me");
+  assert.equal(response.headers.get("cache-control"),"no-store");
+  assert.equal(response.headers.get("x-content-type-options"),"nosniff");
+  assert.match(response.headers.get("content-security-policy"),/default-src 'self'/);
+});
+
+test("returns an empty session for anonymous visitors",async t=>{
+  const {get}=await setup(t);
+  const response=await get("/api/me");
+  assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),{user:null});
+});
+
+test("returns JSON 404 for unknown routes",async t=>{
+  const {get}=await setup(t);
+  const response=await get("/api/not-a-route");
+  assert.equal(response.status,404);
+  assert.deepEqual(await response.json(),{error:"Unknown route."});
+});
+
+test("rejects non-JSON and non-object request bodies",async t=>{
+  const {get,post}=await setup(t);
+  const origin="http://127.0.0.1:"+ (await get("/")).url.split(":").pop().split("/")[0];
+  const wrongType=await fetch(origin+"/api/login",{
+    method:"POST",
+    headers:{origin,"Content-Type":"text/plain"},
+    body:"hello"
+  });
+  assert.equal(wrongType.status,400);
+  const array=await post("login",[]);
+  assert.equal(array.status,400);
+});
+
+test("serves allowed CSS and JavaScript assets with correct content types",async t=>{
+  const {get}=await setup(t);
+  const css=await get("/style.css");
+  const js=await get("/reports.js");
+  assert.equal(css.status,200);
+  assert.match(css.headers.get("content-type"),/text\/css/);
+  assert.equal(js.status,200);
+  assert.match(js.headers.get("content-type"),/javascript/);
+});
