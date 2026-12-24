@@ -86,6 +86,12 @@ const library = (() => {
     return {format:"contractlens-requests-v1",requests:rows.map(template)};
   }
 
-  return {template, bundle, savePreset, preset, resolve, environment, search, remove, key, put};
+  function merge(rows,data) {
+    if (data?.format !== "contractlens-requests-v1" || !Array.isArray(data.requests) ||
+        !data.requests.length || data.requests.length>100) throw Error("Invalid request bundle.");
+    return data.requests.reduceRight((list,row)=>put(list,row),rows);
+  }
+
+  return {template, merge, bundle, savePreset, preset, resolve, environment, search, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;
