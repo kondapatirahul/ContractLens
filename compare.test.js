@@ -1,0 +1,10 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {compare,breaking} = require("./compare");
+test("ignores values and key order",()=>assert.deepEqual(compare({a:1,b:true},{b:false,a:4}),[]));
+test("flags nested removal",()=>assert.equal(compare([{id:1}],[{}])[0].path,'$[0]["id"]'));
+test("allows additions",()=>assert.equal(compare({},{id:1}).some(breaking),false));
+test("detects null",()=>assert.ok(compare(null,{}).some(breaking)));
+test("empty array needs review",()=>assert.equal(compare([], [1])[0].status,"Review"));
+test("handles inherited names",()=>assert.ok(compare({constructor:1},{}).some(breaking)));
+test("distinguishes arrays",()=>assert.ok(compare([],{}).some(breaking)));
