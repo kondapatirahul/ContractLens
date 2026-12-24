@@ -67,6 +67,27 @@ const regression = (() => {
     };
   }
 
-  return {checkCase, summary, offline, checkSuite, evaluate};
+  function plan(suite,rows,group,resolve) {
+    if (!group) throw Error("Choose one collection under Request collections.");
+    return checkSuite(suite).map(rule=>{
+      const found = rows.filter(row=>row.group.toLowerCase()===group.toLowerCase() &&
+        row.name.toLowerCase()===rule.name.toLowerCase());
+      if (found.length!==1) throw Error("Expected one saved request named "+rule.name);
+      if (found[0].method!=="GET") throw Error("Live tests only support GET: "+rule.name);
+      const url = resolve(found[0].url);
+      return {rule,url};
+    });
+  }
+
+  function assess(rule,result) {
+    const sample = {status:result.status,ms:result.ms};
+    if (rule.schema) {
+      try { sample.body = JSON.parse(result.text); }
+      catch { /* evaluate reports a missing JSON response */ }
+    }
+    return evaluate(rule,sample);
+  }
+
+  return {checkCase, assess, plan, summary, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;

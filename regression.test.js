@@ -30,3 +30,18 @@ test("offline fixtures require status and elapsed time",()=>{
   assert.throws(()=>engine.offline([rule]));
   assert.throws(()=>engine.offline([{...rule,fixture:{status:200}}]));
 });
+
+const request = {name:"Orders",group:"Shop",method:"GET",url:"https://example.test/orders"};
+test("live plan matches within the selected collection only",()=>{
+  const plan = engine.plan([rule],[request,{...request,group:"Other"}],"shop",x=>x);
+  assert.equal(plan[0].url,request.url);
+  for (const rows of [[],[request,request],[{...request,method:"DELETE"}]]) {
+    assert.throws(()=>engine.plan([rule],rows,"Shop",x=>x));
+  }
+  assert.throws(()=>engine.plan([rule],[request],"",x=>x));
+});
+test("non JSON fails only when schema is expected",()=>{
+  const response = {status:200,ms:12,text:"plain"};
+  assert.equal(engine.assess(rule,response).failures.length,1);
+  assert.deepEqual(engine.assess({name:"Plain",status:200},response).failures,[]);
+});

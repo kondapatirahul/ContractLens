@@ -10,6 +10,7 @@ function suiteMessage(message) {
 let lastRun;
 el("exportRun").onclick = () => downloadJson("regression-results.json",lastRun);
 function clearRun() {
+  el("runTargets").hidden = true;
   lastRun = null;
   el("exportRun").disabled = true;
   el("suiteResults").replaceChildren();
@@ -69,4 +70,22 @@ el("suiteFile").onchange = async event => {
     suiteMessage("Imported "+data.length+" cases.");
   } catch (error) { suiteMessage(error.message); }
   finally { event.target.value = ""; }
+};
+
+async function livePlan() {
+  const group = el("groupFilter").value;
+  const rows = await workspace("templates");
+  return regression.plan(readSuite(),rows,group,raw=>{
+    const env = raw.includes("{{") ? library.environment("Current",el("envBase").value,el("envValues").value) : null;
+    return client.endpoint(library.resolve(raw,env));
+  });
+}
+function showTargets(plan) {
+  el("runTargets").textContent = plan.map(({rule,url})=>rule.name+" / GET "+url).join("\n");
+  el("runTargets").hidden = false;
+}
+el("previewRun").onclick = async () => {
+  clearRun();
+  try { showTargets(await livePlan()); }
+  catch (error) { suiteMessage(error.message); }
 };
