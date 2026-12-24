@@ -18,3 +18,44 @@ test("regression CLI returns distinct outcomes",t=>{
   assert.equal(JSON.parse(mismatch.stdout).summary.failed,1);
   assert.equal(run([]).status,2);
 });
+
+test("regression CLI reports missing arguments with usage",()=>{
+  const result=spawnSync(process.execPath,["regress.js"],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/Usage: node regress\.js suite\.json/);
+});
+
+test("regression CLI rejects malformed JSON safely",t=>{
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"contractlens-"));
+  const file=path.join(dir,"invalid.json");
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.writeFileSync(file,'{"name":');
+  const result=spawnSync(process.execPath,["regress.js",file],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/Invalid suite JSON/);
+  assert.equal(result.stdout,"");
+});
+
+test("regression CLI accepts a UTF-8 BOM suite",t=>{
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"contractlens-"));
+  const file=path.join(dir,"bom.json");
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const sample=require("./examples/regression.json");
+  fs.writeFileSync(file,"\uFEFF"+JSON.stringify(sample),"utf8");
+  const result=spawnSync(process.execPath,["regress.js",file],{encoding:"utf8"});
+  assert.equal(result.status,0);
+  assert.equal(JSON.parse(result.stdout).summary.failed,0);
+});
+
+test("regression CLI reports invalid fixture data without a stack trace",t=>{
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"contractlens-"));
+  const file=path.join(dir,"fixture.json");
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.writeFileSync(file,JSON.stringify([
+    {name:"Orders",status:200,fixture:{status:200}}
+  ]));
+  const result=spawnSync(process.execPath,["regress.js",file],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/nonnegative milliseconds|Missing fixture/);
+  assert.ok(!result.stderr.includes("at "));
+});
