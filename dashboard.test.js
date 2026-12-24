@@ -18,3 +18,24 @@ test("literal searches leave export intact", () => {
   assert.equal(filterReport(items,"All",".*").length,0);
   assert.equal(items.length,4);
 });
+
+test("all category returns every item when search is empty",()=>{
+  assert.deepEqual(filterReport(items,"All",""),items);
+});
+
+test("category matching is exact and case sensitive",()=>{
+  assert.deepEqual(filterReport(items,"Added",""),items.filter(item=>item.status==="Added"));
+  assert.deepEqual(filterReport(items,"added",""),[]);
+});
+
+test("search trims whitespace and ignores path casing",()=>{
+  const result=filterReport(items,"All","  CURRENCY  ");
+  assert.equal(result.length,1);
+  assert.match(result[0].path,/currency/i);
+});
+
+test("unknown categories return no results without changing input",()=>{
+  const before=structuredClone(items);
+  assert.deepEqual(filterReport(items,"Unknown",""),[]);
+  assert.deepEqual(items,before);
+});
