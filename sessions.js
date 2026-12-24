@@ -19,4 +19,10 @@ function sessions(clock=Date.now) {
     revoke(token) { active.delete(token); }
   };
 }
-module.exports = {sessions,lifetime};
+function readCookie(raw="") {
+  return raw.split(";").map(x=>x.trim()).find(x=>x.startsWith("cl_session="))?.slice(11);
+}
+function cookie(token) {
+  return "cl_session="+token+"; Path=/; HttpOnly; SameSite=Strict; Max-Age="+(token ? lifetime/1000 : 0);
+}
+module.exports = {sessions,lifetime,readCookie,cookie};
