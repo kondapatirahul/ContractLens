@@ -2,7 +2,7 @@ const contracts = (() => {
   const types = ["null","object","array","boolean","string","number","integer"];
   const kind = x => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
   const pointer = (path,key) => path+"/"+String(key).replaceAll("~","~0").replaceAll("/","~1");
-  const keywords = ["minimum","maximum","items","properties","required","additionalProperties","type","title","description"];
+  const keywords = ["minItems","maxItems","minLength","maxLength","minimum","maximum","items","properties","required","additionalProperties","type","title","description"];
 
   function check(rule, path = "") {
     const fail = key => { throw Error("Invalid or unsupported rule at "+pointer(path,key)); };
@@ -24,6 +24,9 @@ const contracts = (() => {
     if ("items" in rule) check(rule.items,path+"/items");
     for (const key of ["minimum","maximum"]) {
       if (key in rule && !Number.isFinite(rule[key])) fail(key);
+    }
+    for (const key of ["minItems","maxItems","minLength","maxLength"]) {
+      if (key in rule && (!Number.isSafeInteger(rule[key]) || rule[key]<0)) fail(key);
     }
   }
 
@@ -52,6 +55,13 @@ const contracts = (() => {
       if (typeof data === "number") {
         if (data < rule.minimum) issue("minimum","Minimum is "+rule.minimum);
         if (data > rule.maximum) issue("maximum","Maximum is "+rule.maximum);
+      }
+      if (Array.isArray(data) || typeof data === "string") {
+        const suffix = Array.isArray(data) ? "Items" : "Length";
+        const n = Array.isArray(data) ? data.length : Array.from(data).length;
+        const low = "min"+suffix, high = "max"+suffix;
+        if (n < rule[low]) issue(low,"Minimum size is "+rule[low]);
+        if (n > rule[high]) issue(high,"Maximum size is "+rule[high]);
       }
     }
     visit(schema,value,"");
