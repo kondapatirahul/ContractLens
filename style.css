@@ -74,3 +74,4 @@ summary{cursor:pointer;font-weight:650}
   nav{gap:12px;row-gap:6px}
   .savePanel input{width:100%}
 }
+#riskHistory{font:inherit;padding:10px;border:1px solid #d6deea;border-radius:9px;background:white;margin:8px 0}

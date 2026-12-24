@@ -49,9 +49,14 @@ const archive = (() => {
     });
   }
 
-  function search(records,query) {
+  function search(records,query,risk="all") {
     const needle = query.toLowerCase().trim();
-    return records.filter(entry=>entry.name.toLowerCase().includes(needle) ||
+    return records.filter(entry=>{
+      if (risk === "breaks") return entry.breaks > 0;
+      if (risk === "clean") return entry.rows.length === 0;
+      if (risk === "changed") return entry.rows.length > 0 && !entry.breaks;
+      return true;
+    }).filter(entry=>entry.name.toLowerCase().includes(needle) ||
       entry.rows.some(row=>row.path.toLowerCase().includes(needle)));
   }
 

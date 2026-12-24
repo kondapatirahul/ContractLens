@@ -101,6 +101,9 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <div class="bar"><h1>Comparison history</h1><button id="refreshHistory">Refresh</button></div>
 <p>This browser keeps your last 50 saves. Clearing site data removes them.</p>
 <input type="search" id="findHistory" aria-label="Search history" placeholder="Label or field path">
+<select id="riskHistory" aria-label="Risk filter">
+<option value="all">All reports</option><option value="breaks">Potential breaks</option>
+<option value="changed">Other changes</option><option value="clean">No changes</option></select>
 <p role="status" id="historyStatus"></p>
 <section id="savedList"></section>
 </main>
