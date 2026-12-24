@@ -16,3 +16,5 @@ jobs:
       - run: node --test
       - name: Validate example responses
         run: node validate.js examples/orders.schema.json examples/orders.json
+      - name: Run offline regression examples
+        run: node regress.js examples/regression.json
