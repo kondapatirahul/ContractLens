@@ -48,3 +48,17 @@ test("PDF offsets reference actual objects",async()=>{
   entries.forEach((entry,i)=>assert.ok(data.slice(Number(entry.slice(0,10))).startsWith((i+1)+" 0 obj")));
   assert.ok(data.includes("Page 2 of 2"));
 });
+
+test("performance filters and missing measurements survive export",()=>{
+  const doc=reports.performance({source:"live",caseFilter:"Orders",thresholdMs:300,
+    includesPartial:true,summary:{total:1,failed:1,missing:1,passRate:0,p50:null,p95:null,maximum:null},
+    cases:[],statuses:[["No response",1]],runs:[]});
+  const overview=Object.fromEntries(doc.sections[0].rows);
+  assert.equal(overview["Case filter"],"Orders");
+  assert.equal(overview["Pass rate (%)"],0);
+  assert.equal(overview["P95 (ms)"],null);
+  assert.ok(workbook.sheet(doc.sections[0]).includes("N/A"));
+});
+test("oversized cells fail visibly",()=>{
+  assert.throws(()=>workbook.sheet({columns:["Name"],rows:[["x".repeat(32768)]]}),/32767/);
+});

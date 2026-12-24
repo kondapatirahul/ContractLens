@@ -18,3 +18,7 @@ jobs:
         run: node validate.js examples/orders.schema.json examples/orders.json
       - name: Run offline regression examples
         run: node regress.js examples/regression.json
+      - name: Verify report artifacts
+        run: |
+          node examples/export.cjs sample-output
+          python3 examples/check_exports.py sample-output
