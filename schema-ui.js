@@ -17,6 +17,7 @@ el("more").onclick = showPage;
 function clearValidation() {
   findings = [];
   shown = 0;
+  el("reportFile").disabled = true;
   el("violations").replaceChildren();
   el("findings").hidden = true;
   el("outcome").textContent = "";
@@ -27,6 +28,7 @@ el("validate").onclick = () => {
   try {
     const issues = contracts.validate(readJson("rules","schema"),readJson("subject","response"));
     findings = issues;
+    el("reportFile").disabled = false;
     el("findings").hidden = !issues.length;
     showPage();
     el("outcome").textContent = issues.length ? issues.length+" violations" : "Response passed";
@@ -46,3 +48,12 @@ el("sampleRule").onclick = () => {
   el("subject").value = JSON.stringify([{id:1,total:5},{id:"2",total:-1}],null,2);
   el("validate").click();
 };
+
+function downloadJson(name,value) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:"application/json"}));
+  link.download = name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+el("reportFile").onclick = () => downloadJson("findings.json",findings);
