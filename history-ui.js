@@ -1,8 +1,12 @@
+let referenceId = null;
 let savedReports = [];
 let refreshNumber = 0;
 function drawHistory() {
   const list = el("savedList");
   list.replaceChildren();
+  el("historyDelta").hidden = true;
+  const reference = savedReports.find(item=>item.id === referenceId);
+  if (!reference) referenceId = null;
   el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
   const matches = archive.search(savedReports,el("findHistory").value,el("riskHistory").value);
   if (savedReports.length) el("historyStatus").textContent = matches.length+" of "+savedReports.length+" saves";
@@ -17,6 +21,30 @@ function drawHistory() {
     const info = document.createElement("div");
     info.textContent = new Date(entry.now).toLocaleString()+" / "+entry.rows.length+" changes / "+entry.breaks+" potential breaks";
     card.append(title,info);
+    const detail = document.createElement("details");
+    const heading = document.createElement("summary");
+    heading.textContent = "Inspect changes";
+    detail.append(heading);
+    detail.ontoggle = () => {
+      if (detail.open && detail.children.length === 1) detail.append(historyTable(entry.rows));
+    };
+    card.append(detail);
+    const buttons = document.createElement("div");
+    buttons.className = "actions";
+    const ref = document.createElement("button");
+    ref.textContent = entry === reference ? "Remove reference" : "Use as reference";
+    ref.onclick = () => {
+      referenceId = entry === reference ? null : entry.id;
+      drawHistory();
+    };
+    buttons.append(ref);
+    if (reference && reference !== entry) {
+      const compareButton = document.createElement("button");
+      compareButton.textContent = "Compare with "+reference.name;
+      compareButton.onclick = () => showDifference(reference,entry);
+      buttons.append(compareButton);
+    }
+    card.append(buttons);
     list.append(card);
   }
 }
@@ -59,3 +87,37 @@ el("refreshHistory").onclick = loadHistory;
 window.addEventListener("focus",loadHistory);
 el("findHistory").oninput = drawHistory;
 el("riskHistory").onchange = drawHistory;
+
+function historyTable(rows) {
+  if (!rows.length) return document.createTextNode("No structural changes.");
+  const table = document.createElement("table");
+  const header = table.createTHead().insertRow();
+  for (const name of ["Change","Field","Before","After"]) {
+    const cell = document.createElement("th");
+    cell.textContent = name;
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const item of rows) {
+    const row = body.insertRow();
+    for (const key of ["status","path","from","to"]) row.insertCell().textContent = item[key];
+  }
+  return table;
+}
+
+function showDifference(first,second) {
+  const panel = el("historyDelta");
+  panel.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = first.name+" to "+second.name+" (matching by field, change and types)";
+  panel.append(title);
+  const groups = archive.difference(first,second);
+  for (const [key,label] of [["introduced","New"],["repeated","Repeated"],["absent","Only in reference"]]) {
+    const heading = document.createElement("h3");
+    heading.textContent = label+" ("+groups[key].length+")";
+    panel.append(heading);
+    if (groups[key].length) panel.append(historyTable(groups[key]));
+  }
+  panel.hidden = false;
+  panel.scrollIntoView({block:"start"});
+}

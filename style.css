@@ -75,3 +75,7 @@ summary{cursor:pointer;font-weight:650}
   .savePanel input{width:100%}
 }
 #riskHistory{font:inherit;padding:10px;border:1px solid #d6deea;border-radius:9px;background:white;margin:8px 0}
+#savedList details{margin-top:14px;overflow:auto}
+#savedList summary{color:#5144ce;margin-bottom:8px}
+#historyDelta{margin-bottom:18px;overflow-wrap:anywhere}
+#savedList button{max-width:100%;overflow-wrap:anywhere}

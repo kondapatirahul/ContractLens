@@ -66,6 +66,17 @@ const archive = (() => {
     return {changes,breaks};
   }
 
-  return {snapshot, totals, search, store, insert};
+  function difference(first,second) {
+    const key = row=>JSON.stringify([row.path,row.status,row.from,row.to]);
+    const before = new Set(first.rows.map(key));
+    const after = new Set(second.rows.map(key));
+    return {
+      introduced:second.rows.filter(row=>!before.has(key(row))),
+      repeated:second.rows.filter(row=>before.has(key(row))),
+      absent:first.rows.filter(row=>!after.has(key(row)))
+    };
+  }
+
+  return {snapshot, difference, totals, search, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
