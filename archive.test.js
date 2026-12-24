@@ -38,3 +38,15 @@ test("totals reflect visible reports",()=>{
   assert.deepEqual(archive.totals(reports),{changes:2,breaks:1});
   assert.deepEqual(archive.totals([]),{changes:0,breaks:0});
 });
+
+test("same field with a different type is a new finding",()=>{
+  const first = {rows:[sample,{...sample,path:"/same"}]};
+  const second = {rows:[{...sample,from:"string"},{...sample,path:"/same"}]};
+  const delta = archive.difference(first,second);
+  assert.equal(delta.introduced[0].from,"string");
+  assert.equal(delta.absent[0].from,"number");
+  assert.equal(delta.repeated[0].path,"/same");
+});
+test("empty reference treats each finding as new",()=>{
+  assert.deepEqual(archive.difference(reports[1],reports[0]).introduced,reports[0].rows);
+});
