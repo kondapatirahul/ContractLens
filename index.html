@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a></nav></header>
+<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#history">History</a></nav></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
@@ -91,6 +91,14 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <tbody id="violations"></tbody></table>
 <button id="more">Show more</button></article>
 </main>
+<main id="history" hidden>
+<small>LOCAL DATABASE</small>
+<h1>Comparison history</h1>
+<p>This browser keeps your last 50 saves. Clearing site data removes them.</p>
+<p role="status" id="historyStatus"></p>
+<section id="savedList"></section>
+</main>
+<script src="archive.js"></script>
 <script src="schema.js"></script>
 <script src="client.js"></script>
 <script src="compare.js"></script>
@@ -98,4 +106,5 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="ui.js"></script>
 <script src="requests.js"></script>
 <script src="schema-ui.js"></script>
+<script src="history-ui.js"></script>
 </body></html>

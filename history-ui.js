@@ -1,0 +1,34 @@
+let savedReports = [];
+let refreshNumber = 0;
+function drawHistory() {
+  const list = el("savedList");
+  list.replaceChildren();
+  el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
+  for (const entry of savedReports) {
+    const card = document.createElement("article");
+    const title = document.createElement("strong");
+    title.textContent = entry.name;
+    const info = document.createElement("div");
+    info.textContent = new Date(entry.now).toLocaleString()+" / "+entry.rows.length+" changes / "+entry.breaks+" potential breaks";
+    card.append(title,info);
+    list.append(card);
+  }
+}
+async function loadHistory() {
+  if (location.hash !== "#history") return;
+  const ticket = ++refreshNumber;
+  el("historyStatus").textContent = "Loading...";
+  try {
+    const rows = await archive.store();
+    if (ticket !== refreshNumber) return;
+    savedReports = rows;
+    drawHistory();
+  } catch (error) {
+    if (ticket !== refreshNumber) return;
+    savedReports = [];
+    el("savedList").replaceChildren();
+    el("historyStatus").textContent = error.message;
+  }
+}
+window.addEventListener("hashchange",loadHistory);
+loadHistory();
