@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#history">History</a><a href="#account" id="who">Account</a></nav></header>
+<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#history">History</a><a href="#account" id="who">Account</a><a href="#performance">Performance</a></nav></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
@@ -169,6 +169,23 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 </form>
 <button id="logout" hidden>Sign out</button>
 </main>
+<main id="performance" hidden>
+<small>REGRESSION TESTS</small>
+<h1>Performance</h1>
+<p>Last 100 runs in this tab. Reloading clears them. <a href="#requests">Run a suite</a></p>
+<div class="actions">
+<label>Source <select id="metricMode"><option value="live">Live requests</option><option value="offline">Offline fixtures</option></select></label>
+<label><input id="partialRuns" type="checkbox"> Include stopped runs</label>
+<input id="caseFilter" type="search" aria-label="Filter case names" placeholder="Filter case names">
+</div>
+<p id="metricNote" role="status"></p>
+<section id="metricCards"></section>
+<article><h2>P95 by run</h2>
+<p>Newest first. Each bar uses the 95th percentile of that run, scaled to the highest visible P95.</p>
+<div id="runTrend"></div></article>
+<article><h2>HTTP responses</h2><div id="statusMix" class="actions"></div>
+<p>Missing responses count as failures and have no timing. Expected error statuses can pass.</p></article>
+</main>
 <script src="archive.js"></script>
 <script src="schema.js"></script>
 <script src="client.js"></script>
@@ -184,4 +201,5 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="metrics.js"></script>
 <script src="regression.js"></script>
 <script src="regression-ui.js"></script>
+<script src="metrics-ui.js"></script>
 </body></html>
