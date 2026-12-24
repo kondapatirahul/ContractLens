@@ -33,7 +33,7 @@ composer.onsubmit = async event => {
     el("cancel").disabled = false;
     const result = await pending.promise;
     el("notice").textContent = "";
-    el("status").textContent = "HTTP "+result.status+" / "+result.ms+" ms";
+    el("status").textContent = "HTTP "+result.status+" / "+result.ms+" ms / "+result.bytes+" UTF-8 bytes";
     el("status").className = result.ok ? "success" : "failure";
     el("payload").textContent = result.text || "(empty response)";
     el("reply").hidden = false;

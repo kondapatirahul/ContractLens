@@ -23,6 +23,8 @@ const client = (() => {
     });
     const text = await readBody(response);
     return {
+      bytes: new TextEncoder().encode(text).length,
+      headers: Array.from(response.headers.entries()),
       status: response.status,
       ok: response.ok,
       ms: Math.round(performance.now() - start),
