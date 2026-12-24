@@ -1,0 +1,24 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const metrics = require("./metrics");
+const row = (ms,status=200)=>({ms,status,failed:false,name:"Orders"});
+test("nearest rank ignores missing requests and preserves zero timings",()=>{
+  const rows = Array.from({length:20},(_,i)=>row(19-i));
+  rows.push(row(0,null));
+  const stats = metrics.measure(rows);
+  assert.equal(stats.p95,18);
+  assert.equal(stats.p50,9);
+  assert.equal(stats.failed,1);
+  assert.equal(stats.measured,20);
+  assert.equal(rows[0].ms,19);
+});
+test("empty and failed-only runs have no percentiles",()=>{
+  assert.equal(metrics.measure([]).passRate,null);
+  assert.equal(metrics.measure([row(0,null)]).p95,null);
+  assert.equal(metrics.measure([row(0)]).maximum,0);
+});
+test("expected HTTP errors can pass",()=>{
+  const rows=[row(5,404),row(7,404),row(0,null)];
+  assert.equal(metrics.measure(rows).failed,1);
+  assert.deepEqual(metrics.statuses(rows),[["404",2],["No response",1]]);
+});
