@@ -67,6 +67,18 @@ const regression = (() => {
     };
   }
 
-  return {checkCase, summary, offline, checkSuite, evaluate};
+  function plan(suite,rows,group,resolve) {
+    if (!group) throw Error("Choose one collection under Request collections.");
+    return checkSuite(suite).map(rule=>{
+      const found = rows.filter(row=>row.group.toLowerCase()===group.toLowerCase() &&
+        row.name.toLowerCase()===rule.name.toLowerCase());
+      if (found.length!==1) throw Error("Expected one saved request named "+rule.name);
+      if (found[0].method!=="GET") throw Error("Live tests only support GET: "+rule.name);
+      const url = resolve(found[0].url);
+      return {rule,url};
+    });
+  }
+
+  return {checkCase, plan, summary, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
