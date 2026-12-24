@@ -16,6 +16,24 @@ const regression = (() => {
     if (Object.hasOwn(rule,"maxMs")) duration(rule.maxMs);
     if (Object.hasOwn(rule,"schema")) schema.check(rule.schema);
   }
-  return {checkCase};
+  function evaluate(rule,response) {
+    checkCase(rule);
+    status(response.status);
+    duration(response.ms);
+    const failures = [];
+    if (response.status !== rule.status) failures.push("Expected HTTP "+rule.status);
+    if (response.ms > rule.maxMs) failures.push("Exceeded "+rule.maxMs+" ms");
+    if (rule.schema) {
+      if (!Object.hasOwn(response,"body")) failures.push("Expected a JSON response");
+      else {
+        for (const issue of schema.validate(rule.schema,response.body)) {
+          failures.push((issue.path || "(root)")+" / "+issue.keyword+" / "+issue.message);
+        }
+      }
+    }
+    return {name:rule.name,status:response.status,ms:response.ms,failures};
+  }
+
+  return {checkCase, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
