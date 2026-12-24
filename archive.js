@@ -8,6 +8,10 @@ const archive = (() => {
     return {id,name,now,rows,breaks};
   }
 
-  return {snapshot};
+  function insert(records,entry) {
+    return [entry,...records.filter(row=>row.id !== entry.id)].slice(0,50);
+  }
+
+  return {snapshot, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
