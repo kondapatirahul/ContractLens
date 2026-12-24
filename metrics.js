@@ -52,6 +52,13 @@ const metrics = (() => {
       .sort((a,b)=>(b.p95 ?? -1)-(a.p95 ?? -1) || a.name.localeCompare(b.name));
   }
 
-  return {measure, cases, remember, select, capture, statuses};
+  function budget(rows,threshold) {
+    if (!Number.isFinite(threshold) || threshold<0) throw Error("Budget must be a nonnegative number.");
+    return cases(rows).map(item=>({
+      ...item,verdict:item.p95===null ? "No timing" : item.p95>threshold ? "Over" : "Within"
+    }));
+  }
+
+  return {measure, budget, cases, remember, select, capture, statuses};
 })();
 if (typeof module !== "undefined") module.exports = metrics;

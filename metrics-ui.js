@@ -17,9 +17,16 @@ function drawMetrics() {
     : "No matching samples. Run a suite or change the filters.";
   const breakdown = el("caseStats");
   breakdown.replaceChildren();
-  for (const item of metrics.cases(rows)) {
+  const threshold = el("metricBudget").valueAsNumber;
+  const valid = Number.isFinite(threshold) && threshold>=0;
+  const items = valid ? metrics.budget(rows,threshold) : metrics.cases(rows);
+  el("budgetNote").textContent = valid
+    ? items.filter(item=>item.verdict==="Over").length+" cases over budget. This does not change test results."
+    : "Enter a nonnegative budget to compare cases.";
+  for (const item of items) {
     const row = breakdown.insertRow();
-    for (const value of [item.name,item.total,item.failed,item.measured,latency(item.p95)]) {
+    if (item.verdict==="Over") row.className = "warn";
+    for (const value of [item.name,item.total,item.failed,item.measured,latency(item.p95),item.verdict || "N/A"]) {
       row.insertCell().textContent = value;
     }
   }
@@ -52,6 +59,6 @@ function drawMetrics() {
     cards.append(card);
   }
 }
-el("metricMode").onchange = el("partialRuns").onchange = el("caseFilter").oninput = drawMetrics;
+el("metricBudget").oninput = el("metricMode").onchange = el("partialRuns").onchange = el("caseFilter").oninput = drawMetrics;
 window.addEventListener("hashchange",drawMetrics);
 drawMetrics();

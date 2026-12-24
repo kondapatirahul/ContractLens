@@ -181,7 +181,9 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <p id="metricNote" role="status"></p>
 <section id="metricCards"></section>
 <article><h2>Case breakdown</h2>
-<table><thead><tr><th>Case</th><th>Checks</th><th>Failed</th><th>Measured</th><th>P95</th></tr></thead>
+<label>P95 budget (ms) <input type="number" id="metricBudget" min="0" step="any" value="500"></label>
+<p id="budgetNote" role="status"></p>
+<table><thead><tr><th>Case</th><th>Checks</th><th>Failed</th><th>Measured</th><th>P95</th><th>Budget</th></tr></thead>
 <tbody id="caseStats"></tbody></table></article>
 <article><h2>P95 by run</h2>
 <p>Newest first. Each bar uses the 95th percentile of that run, scaled to the highest visible P95.</p>
