@@ -22,3 +22,19 @@ test("keeps HTTP errors visible and omits cookies", async () => {
   assert.equal(result.text,"missing");
   assert.ok(result.ms >= 0);
 });
+
+test("header values can include colons", () => {
+  assert.equal(client.parseHeaders("X-Time: 11:12").get("x-time"),"11:12");
+  for (const raw of ["X: a\nx: b","Cookie: a","wrong"]) assert.throws(()=>client.parseHeaders(raw));
+});
+test("validates methods and JSON before transport", () => {
+  for (const input of [{method:"TRACE"},{method:"GET",body:"1"},{method:"POST",body:"{"}]) {
+    assert.throws(()=>client.options(input));
+  }
+  for (const method of ["POST","PUT","PATCH","DELETE"]) {
+    const opts = client.options({method,body:"false"});
+    assert.equal(opts.method,method);
+    assert.equal(opts.body,"false");
+    assert.equal(opts.headers.get("Content-Type"),"application/json");
+  }
+});
