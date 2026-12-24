@@ -32,3 +32,19 @@ test("workbook contains each worksheet",async()=>{
   assert.equal(bytes.readUInt32LE(bytes.length-22),0x06054b50);
   assert.ok(bytes.includes("xl/worksheets/sheet2.xml"));
 });
+
+const pdf = require("./pdf");
+test("long paths continue without losing characters",()=>{
+  const path="a".repeat(6000);
+  const pages=pdf.layout(reports.validation([{path,keyword:"type",message:"wrong"}]));
+  assert.ok(pages.length>2);
+  assert.equal(pages.slice(1).flatMap(p=>p.lines.map(line=>line.cells[0])).join(""),path);
+});
+test("PDF offsets reference actual objects",async()=>{
+  const data=await pdf.build(reports.validation([{path:"(x)\\",keyword:"type",message:"wrong"}])).text();
+  const start=Number(data.split("startxref\n")[1].split("\n")[0]);
+  assert.equal(data.slice(start,start+4),"xref");
+  const entries=data.slice(start).split("\n").slice(3,11);
+  entries.forEach((entry,i)=>assert.ok(data.slice(Number(entry.slice(0,10))).startsWith((i+1)+" 0 obj")));
+  assert.ok(data.includes("Page 2 of 2"));
+});
