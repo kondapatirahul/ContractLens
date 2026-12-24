@@ -107,3 +107,15 @@ shelf("previewUrl").onclick = () => {
   try { shelf("previewText").textContent = resolvedEndpoint(); }
   catch (error) { shelf("previewText").textContent = error.message; }
 };
+
+let presets = [];
+shelf("saveEnv").onclick = async () => {
+  try {
+    const item = library.preset(shelf("envName").value,shelf("envBase").value,shelf("envValues").value);
+    const rows = await workspace("environments");
+    if (rows.some(row=>row.name.toLowerCase()===item.name.toLowerCase()) && !confirm("Overwrite "+item.name+"?")) return;
+    library.savePreset(rows,item);
+    presets = await workspace("environments",old=>library.savePreset(old,item));
+    shelf("envNote").textContent = "Saved "+item.name;
+  } catch (error) { shelf("envNote").textContent = error.message; }
+};

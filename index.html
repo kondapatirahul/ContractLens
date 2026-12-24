@@ -72,6 +72,9 @@
 </details>
 <details class="shelf"><summary>Environment variables</summary>
 <p>Try {{base}}/orders/{{id}} with id=42. Variables apply to URLs only. Leave secrets out.</p>
+<div class="actions"><input id="envName" aria-label="Environment name" maxlength="60" placeholder="Environment name">
+<button id="saveEnv">Save environment</button></div>
+<p id="envNote" role="status"></p>
 <label>Base URL<input id="envBase" placeholder="https://api.example.com"></label>
 <label>Variables, one per line<textarea id="envValues" placeholder="id=42"></textarea></label>
 <button id="previewUrl">Preview URL</button><p id="previewText" role="status"></p>
