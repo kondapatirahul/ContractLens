@@ -14,7 +14,7 @@ const client = (() => {
     const url = endpoint(input.url);
     const start = performance.now();
     const response = await transport(url, {
-      method: "GET",
+      ...options(input),
       credentials: "omit",
       cache: "no-store",
       redirect: "error",
@@ -46,6 +46,19 @@ const client = (() => {
     return headers;
   }
 
-  return {endpoint, parseHeaders, send};
+  function options(input) {
+    const method = input.method || "GET";
+    if (!["GET","POST","PUT","PATCH","DELETE"].includes(method)) throw Error("Unsupported method.");
+    const headers = parseHeaders(input.headers);
+    const body = input.body || "";
+    if (method === "GET" && body.trim()) throw Error("GET cannot include a body.");
+    if (!body.trim()) return {method,headers};
+    try { JSON.parse(body); }
+    catch { throw Error("Enter a valid JSON body."); }
+    if (!headers.has("Content-Type")) headers.set("Content-Type","application/json");
+    return {method,headers,body};
+  }
+
+  return {endpoint, options, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;
