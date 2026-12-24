@@ -68,3 +68,44 @@ test("sets secure session cookie attributes",()=>{
   assert.match(value,/Path=\//);
   assert.match(value,new RegExp("Max-Age="+(lifetime/1000)));
 });
+
+test("unknown tokens can be looked up and revoked safely",()=>{
+  const store=sessions();
+  assert.equal(store.get("unknown-token"),undefined);
+  assert.doesNotThrow(()=>store.revoke("unknown-token"));
+  const token=store.issue({id:1});
+  store.revoke(token);
+  assert.doesNotThrow(()=>store.revoke(token));
+  assert.equal(store.get(token),undefined);
+});
+
+test("user revocation matches IDs without type coercion",()=>{
+  const store=sessions();
+  const numeric=store.issue({id:7});
+  const textual=store.issue({id:"7"});
+  store.revokeUser(7);
+  assert.equal(store.get(numeric),undefined);
+  assert.equal(store.get(textual).id,"7");
+});
+
+test("cookie parser matches only the exact session cookie name",()=>{
+  assert.equal(
+    readCookie("cl_session_extra=wrong; other=1"),
+    undefined
+  );
+  assert.equal(
+    readCookie(" other=1 ; cl_session=valid-token ; another=2"),
+    "valid-token"
+  );
+});
+
+test("session cookie uses the configured lifetime and clears with zero age",()=>{
+  assert.equal(
+    cookie("token"),
+    "cl_session=token; Path=/; HttpOnly; SameSite=Strict; Max-Age="+(lifetime/1000)
+  );
+  assert.equal(
+    cookie(""),
+    "cl_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
+  );
+});
