@@ -42,3 +42,15 @@ test("preset updates are case insensitive and bounded",()=>{
   const rows = Array.from({length:20},(_,i)=>({...item,name:String(i)}));
   assert.throws(()=>lib.savePreset(rows,item));
 });
+
+test("export and reimport retain only request fields",()=>{
+  const data=lib.bundle([{...sample,headers:"secret",env:"hidden"}]);
+  assert.deepEqual(lib.merge([],JSON.parse(JSON.stringify(data))),[lib.template(sample)]);
+});
+test("conflicts do not change existing templates",()=>{
+  const rows=lib.put([],sample);
+  const data=lib.bundle([sample,{...sample,name:"other"}]);
+  assert.throws(()=>lib.merge(rows,data),/already/);
+  assert.equal(rows.length,1);
+  assert.throws(()=>lib.merge(rows,{format:"unknown",requests:[]}));
+});

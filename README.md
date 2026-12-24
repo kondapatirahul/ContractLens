@@ -44,3 +44,20 @@ Keep that folder private. No password recovery service is provided.
 History stays in IndexedDB per origin and profile. This separates views, but
 anyone with browser storage access can inspect all local reports. File-based
 history does not migrate to localhost. Avoid storing secrets in labels and paths.
+
+## Request collections and environments
+
+Under Requests, expand Environment variables. Enter a name, a base URL such as
+https://example.test/api and one variable per line, for example id=42.
+Save the preset. Select Load environment to reuse it later.
+Set the endpoint to {{base}}/orders/{{id}} and choose Preview URL.
+Variables are URL-only and their values are encoded. Check the destination before sending.
+
+To save the current request, open Request collections and supply a collection and name.
+Storage is local to the browser and active profile. Saved URLs, bodies and environment
+values are plaintext. Never store secrets there. Headers are excluded from saves and
+cleared on template or preset load. Loading a request does not send it.
+
+Export uses the collection dropdown, ignoring search text. All collections exports
+every saved template. Environments are excluded. Import accepts exported bundles
+and rejects duplicate names rather than replacing existing requests.
