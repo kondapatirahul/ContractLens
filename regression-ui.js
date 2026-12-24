@@ -49,3 +49,24 @@ el("exampleSuite").onclick = () => {
   el("suiteInput").value = JSON.stringify(example,null,2);
   suiteMessage("Example loaded.");
 };
+
+el("writeSuite").onclick = () => {
+  try {
+    const suite = readSuite();
+    if (confirm("Save suite including all fixture data? Check for sensitive values first.")) downloadJson("suite.json",suite);
+  } catch (error) { suiteMessage(error.message); }
+};
+el("readSuiteFile").onclick = () => el("suiteFile").click();
+el("suiteFile").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size>2000000) throw Error("Limit suite imports to 2 MB.");
+    const data = regression.checkSuite(JSON.parse(await file.text()));
+    if (el("suiteInput").value && !confirm("Replace the current suite?")) return;
+    clearRun();
+    el("suiteInput").value = JSON.stringify(data,null,2);
+    suiteMessage("Imported "+data.length+" cases.");
+  } catch (error) { suiteMessage(error.message); }
+  finally { event.target.value = ""; }
+};
