@@ -1,0 +1,91 @@
+const shelf = id=>document.getElementById(id);
+let templates = [];
+async function workspace(section,update) {
+  const owner = await profileKey();
+  return archive.store(update,globalThis.indexedDB,section+":"+owner);
+}
+function notifyShelf(error) {
+  shelf("shelfNotice").textContent = error.message;
+}
+function currentTemplate() {
+  return library.template({
+    group:shelf("groupName").value,name:shelf("requestName").value,
+    method:el("method").value,url:el("endpoint").value,body:el("body").value
+  });
+}
+shelf("storeRequest").onclick = async () => {
+  try {
+    const item = currentTemplate();
+    const rows = await workspace("templates");
+    const exists = rows.some(row=>library.key(row)===library.key(item));
+    if (exists && !confirm("Replace the saved request named "+item.name+"?")) return;
+    library.put(rows,item,exists);
+    templates = await workspace("templates",old=>library.put(old,item,exists));
+    drawGroups();
+    shelf("shelfNotice").textContent = "Saved "+item.name;
+  } catch (error) { notifyShelf(error); }
+};
+
+function drawGroups() {
+  const select = shelf("groupFilter");
+  const previous = select.value;
+  select.replaceChildren(new Option("All collections",""));
+  const options = new Map(templates.map(row=>[row.group.toLowerCase(),row.group]));
+  for (const [value,name] of options) select.add(new Option(name,value));
+  if (options.has(previous)) select.value = previous;
+  drawShelf();
+}
+function drawShelf() {
+  const list = shelf("savedRequests");
+  list.replaceChildren();
+  const visible = library.search(templates,shelf("groupFilter").value,shelf("requestSearch").value);
+  if (!visible.length) list.textContent = "No matching requests.";
+  for (const row of visible) {
+    const line = document.createElement("div");
+    line.className = "bar";
+    const text = document.createElement("span");
+    text.textContent = row.group+" / "+row.name+" / "+row.method+" "+row.url;
+    line.append(text);
+    const open = document.createElement("button");
+    open.textContent = "Load";
+    open.onclick = () => openTemplate(row);
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.onclick = async () => {
+      if (!confirm("Delete "+row.group+" / "+row.name+"?")) return;
+      try {
+        templates = await workspace("templates",old=>library.remove(old,row));
+        drawGroups();
+        shelf("shelfNotice").textContent = "Request deleted.";
+      } catch (error) { notifyShelf(error); }
+    };
+    line.append(open,remove);
+    list.append(line);
+  }
+}
+shelf("groupFilter").onchange = drawShelf;
+shelf("requestSearch").oninput = drawShelf;
+async function refreshShelf() {
+  try {
+    templates = await workspace("templates");
+    drawGroups();
+    shelf("shelfNotice").textContent = templates.length+" saved requests";
+  } catch (error) { notifyShelf(error); }
+}
+shelf("refreshShelf").onclick = refreshShelf;
+refreshShelf();
+
+function openTemplate(row) {
+  if (pending) return notifyShelf(Error("Cancel the running request first."));
+  if (["endpoint","headers","body"].some(id=>el(id).value) &&
+      !confirm("Replace the current request and clear its headers?")) return;
+  shelf("groupName").value = row.group;
+  shelf("requestName").value = row.name;
+  el("method").value = row.method;
+  el("method").onchange();
+  el("endpoint").value = row.url;
+  el("body").value = row.body;
+  el("headers").value = "";
+  invalidate();
+  el("endpoint").focus();
+}
