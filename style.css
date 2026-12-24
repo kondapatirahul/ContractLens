@@ -44,3 +44,10 @@ td:first-child{color:#08705e;font-weight:650}
 article,aside{padding:14px}
 nav{font-size:14px}
 }
+#composer{display:grid;gap:14px}
+#composer input,#composer select{display:block;width:100%;margin-top:6px}
+#composer button{justify-self:start}
+#payload{color:#162849;border-color:#dce2ee;max-height:420px;white-space:pre-wrap;overflow-wrap:anywhere}
+.success{color:#08705e}
+.failure{color:#ae3227}
+button:disabled{opacity:.55;cursor:default}
