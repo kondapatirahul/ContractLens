@@ -59,3 +59,38 @@ test("regression CLI reports invalid fixture data without a stack trace",t=>{
   assert.match(result.stderr,/nonnegative milliseconds|Missing fixture/);
   assert.ok(!result.stderr.includes("at "));
 });
+
+test("regression CLI rejects extra arguments",()=>{
+  const result=spawnSync(process.execPath,["regress.js","suite.json","extra.json"],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/Usage: node regress\.js suite\.json/);
+});
+
+test("regression CLI reports a missing suite file",()=>{
+  const file=path.join(require("node:os").tmpdir(),"contractlens-missing-suite.json");
+  const result=spawnSync(process.execPath,["regress.js",file],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/ENOENT|no such file/i);
+  assert.equal(result.stdout,"");
+});
+
+test("regression CLI rejects an empty suite",t=>{
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"contractlens-"));
+  const file=path.join(dir,"empty.json");
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.writeFileSync(file,"[]");
+  const result=spawnSync(process.execPath,["regress.js",file],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/1 to 50 cases/);
+});
+
+test("regression CLI rejects non-array suite JSON",t=>{
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"contractlens-"));
+  const file=path.join(dir,"object.json");
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.writeFileSync(file,'{"name":"Orders"}');
+  const result=spawnSync(process.execPath,["regress.js",file],{encoding:"utf8"});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/1 to 50 cases/);
+  assert.equal(result.stdout,"");
+});
