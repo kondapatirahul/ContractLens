@@ -102,3 +102,9 @@ el("exportMetrics").onclick = () => {
     downloadJson("performance.json",data);
   } catch (error) { el("metricNote").textContent = error.message; }
 };
+
+el("clearMetrics").onclick = () => {
+  if (!confirm("Clear all live and offline performance samples from this tab?")) return;
+  performanceRuns = [];
+  drawMetrics();
+};
