@@ -1,30 +1,53 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ContractLens | Response comparison</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:4vw;background:#f6f7fb;color:#192543;font:16px/1.5 system-ui}
-header,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{font-size:21px;font-weight:750;border-bottom:1px solid #d9dfeb;padding-bottom:20px}
-small{font:600 12px monospace;color:#087565;letter-spacing:1px}
-b{color:#5944db}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.05em;margin:32px 0 0}
-p{color:#57647e;margin:6px 0 24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
-label{font-weight:650}textarea{display:block;width:100%;height:255px;padding:20px;background:#17233b;color:#b8f5df;border:0;border-radius:13px;margin:10px 0 20px;font:15px/1.6 monospace;resize:vertical}
-button{font:600 14px system-ui;background:white;border:1px solid #d4d9e6;border-radius:9px;padding:11px 17px;cursor:pointer;color:inherit}
-#run{background:#5541d6;color:white}button:hover{filter:brightness(.94)}button:disabled{opacity:.5}
-article{background:white;border-radius:14px;padding:20px;margin-top:24px;overflow:auto}
-table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}td,th{padding:12px 8px;border-top:1px solid #edf0f6}
-td:nth-child(2){font-family:monospace;overflow-wrap:anywhere}td:first-child{color:#087565;font-weight:650}tr.warn td:first-child{color:#b83c24}
-</style>
-<header><span><b>{ }</b> ContractLens</span><small>LOCAL JSON COMPARISON</small></header>
-<h1>What changed in your API?</h1>
-<p>Compare field names and types. Values are ignored. Arrays use the first item only.</p>
-<main><label>Baseline response<textarea id="a" spellcheck="false"></textarea></label>
-<label>New response<textarea id="b" spellcheck="false"></textarea></label></main>
-<section><button id="run">Compare responses &rarr;</button><div><button id="sample">Load example</button> <button id="clear">Clear</button></div></section>
-<article><section><h3 id="summary" aria-live="polite"></h3><button id="save">Export JSON</button></section>
-<table><thead><tr><th>Change</th><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></article>
+<title>ContractLens | API response checks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
+<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a></nav></header>
+<main id="home">
+<div class="hero">
+<div><small>API CONTRACT TESTING</small>
+<h1>Catch API changes<br>before <em>release.</em></h1>
+<p>Paste two JSON responses and see which fields disappeared, changed type or appeared for the first time.</p>
+<div class="actions"><a class="primary" href="#dashboard">Open dashboard &rarr;</a><button id="demo">Try example</button></div></div>
+<aside aria-label="Sample comparison">
+<div class="bar"><strong>GET /orders/42</strong><span>EXAMPLE</span></div>
+<pre>{
+  "order": <del>42</del> <ins>"42"</ins>,
+  "customer": {
+    "name": "Ravi"
+    <del>- "phone": "555"</del>
+  },
+  "paid": true,
+  <ins>+ "currency": "INR"</ins>
+}</pre>
+<div class="bar"><strong>3 changes</strong><span>2 potential breaks</span></div>
+</aside></div>
+<section class="grid">
+<div><small>01 / INPUT</small><h2>Paste responses</h2>Use a known baseline and the latest response. Both stay in this browser tab.</div>
+<div><small>02 / REVIEW</small><h2>Inspect changes</h2>Filter by risk or search a nested field path. Only the first array item is sampled.</div>
+<div><small>03 / SHARE</small><h2>Export findings</h2>Save the full report as JSON with field paths and types. Response values are excluded.</div>
+</section>
+</main>
+<main id="dashboard" hidden>
+<div class="bar"><h1>Response dashboard</h1><div><button id="sample">Load example</button> <button id="clear">Clear</button></div></div>
+<p>Values are ignored. Arrays use the first item only. Check optional fields before treating a removal as a break.</p>
+<section class="inputs"><label>Baseline response<textarea id="a" spellcheck="false" placeholder="Paste original JSON"></textarea></label>
+<label>New response<textarea id="b" spellcheck="false" placeholder="Paste updated JSON"></textarea></label></section>
+<div class="bar"><button class="primary" id="run">Compare responses &rarr;</button><strong id="summary" role="status"></strong></div>
+<div id="results" hidden>
+<div id="filters" aria-label="Filter changes" role="group"></div>
+<article><div class="bar"><input type="search" id="query" placeholder="Search field paths" aria-label="Search field paths"><button id="save">Export full JSON</button></div>
+<p id="count" aria-live="polite"></p>
+<table><thead><tr><th>Change</th><th>Field path</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></article>
+</div>
+</main>
 <script src="compare.js"></script>
+<script src="dashboard.js"></script>
 <script src="ui.js"></script>
-</html>
+</body></html>

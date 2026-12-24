@@ -1,25 +1,70 @@
 const el = id => document.getElementById(id);
-let report;
+let report = [];
+let category = "All";
+
+function route() {
+  const dashboard = location.hash === "#dashboard";
+  el("dashboard").hidden = !dashboard;
+  el("home").hidden = dashboard;
+}
+window.addEventListener("hashchange", route);
+route();
+
 function reset(message) {
+  report = [];
+  category = "All";
+  el("results").hidden = true;
+  el("query").value = "";
   el("summary").textContent = message;
   el("rows").replaceChildren();
   el("save").disabled = true;
 }
+
+function render() {
+  for (const button of el("filters").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.category === category));
+  }
+  const visible = filterReport(report, category, el("query").value);
+  el("count").textContent = report.length
+    ? "Showing "+visible.length+" of "+report.length+" changes"
+    : "No structural changes detected in the sampled fields.";
+  el("rows").replaceChildren();
+  for (const item of visible) {
+    const row = el("rows").insertRow();
+    if (breaking(item) || item.status === "Review") row.className = "warn";
+    for (const value of [item.status,item.path,item.from,item.to]) row.insertCell().textContent = value;
+  }
+}
+
 function run() {
+  reset("");
   const values = [];
   for (const id of ["a","b"]) {
     try { values.push(JSON.parse(el(id).value)); }
-    catch { return reset("Invalid JSON in "+(id==="a"?"baseline":"new response")); }
+    catch {
+      el(id).focus();
+      return reset("Invalid JSON in "+(id === "a" ? "baseline" : "new response"));
+    }
   }
   report = compare(...values);
-  reset(report.length+" changes / "+report.filter(breaking).length+" potential breaks");
-  for (const item of report) {
-    const row = el("rows").insertRow();
-    if (breaking(item) || item.status==="Review") row.className="warn";
-    for (const value of [item.status,item.path,item.from,item.to]) row.insertCell().textContent=value;
+  el("summary").textContent = report.length+" changes / "+report.filter(breaking).length+" potential breaks";
+  el("filters").replaceChildren();
+  for (const name of ["All","Breaks","Removed","Type changed","Added","Review"]) {
+    const button = document.createElement("button");
+    button.dataset.category = name;
+    button.textContent = name+" ("+filterReport(report,name,"").length+")";
+    button.onclick = () => {
+      category = name;
+      render();
+    };
+    el("filters").append(button);
   }
+  el("results").hidden = false;
   el("save").disabled = false;
+  render();
 }
+
+el("query").oninput = render;
 el("save").onclick = () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
@@ -27,7 +72,9 @@ el("save").onclick = () => {
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
-el("sample").onclick = () => {
+el("sample").onclick = el("demo").onclick = () => {
+  if ((el("a").value || el("b").value) && !confirm("Replace both responses with the example?")) return;
+  location.hash = "dashboard";
   el("a").value = JSON.stringify({order:42,customer:{name:"Ravi",phone:"555"},paid:true},null,2);
   el("b").value = JSON.stringify({order:"42",customer:{name:"Ravi"},paid:true,currency:"INR"},null,2);
   run();
@@ -38,4 +85,4 @@ el("clear").onclick = () => {
 };
 el("a").oninput = el("b").oninput = () => reset("Ready to compare");
 el("run").onclick = run;
-el("sample").click();
+reset("Paste two responses to begin");
