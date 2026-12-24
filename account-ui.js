@@ -50,3 +50,17 @@ el("logout").onclick = async () => {
     location.reload();
   } catch (error) { accountError(error); }
 };
+
+if (hosted) {
+  async function refreshSession() {
+    if (profile === undefined) return;
+    try {
+      const current = await accountRequest("me");
+      if (current?.id !== profile?.id) location.reload();
+    } catch {
+      el("accountStatus").textContent = "Cannot reach the local account server.";
+    }
+  }
+  window.addEventListener("focus",refreshSession);
+  setInterval(refreshSession,60000);
+}
