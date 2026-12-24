@@ -48,3 +48,6 @@ el("keepReport").onclick = async () => {
     el("keepReport").disabled = false;
   }
 };
+
+el("refreshHistory").onclick = loadHistory;
+window.addEventListener("focus",loadHistory);
