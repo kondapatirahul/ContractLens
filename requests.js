@@ -8,7 +8,12 @@ function invalidate() {
 el("method").onchange = () => {
   el("bodyField").hidden = el("method").value === "GET";
 };
-composer.oninput = invalidate;
+let pending;
+el("cancel").onclick = () => pending?.cancel();
+composer.oninput = () => {
+  pending?.cancel();
+  invalidate();
+};
 composer.onsubmit = async event => {
   event.preventDefault();
   if (el("send").disabled) return;
@@ -24,7 +29,9 @@ composer.onsubmit = async event => {
     client.options(input);
     if (method !== "GET" && !confirm(method+" "+input.url+"? This may change server data.")) return;
     el("notice").textContent = "Sending...";
-    const result = await client.send(input);
+    pending = client.start(input);
+    el("cancel").disabled = false;
+    const result = await pending.promise;
     el("notice").textContent = "";
     el("status").textContent = "HTTP "+result.status+" / "+result.ms+" ms";
     el("status").className = result.ok ? "success" : "failure";
@@ -35,6 +42,8 @@ composer.onsubmit = async event => {
       ? "Request failed. Check network access, CORS and redirects."
       : error.message;
   } finally {
+    pending = null;
+    el("cancel").disabled = true;
     el("send").disabled = false;
   }
 };
