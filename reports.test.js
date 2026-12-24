@@ -17,3 +17,18 @@ test("stopped runs do not invent missing timings",()=>{
   assert.equal(doc.sections[1].rows[0][3],null);
   assert.equal(doc.sections[2].rows.length,2);
 });
+
+const workbook = require("./workbook");
+test("formula-like labels stay text, numbers stay numeric",()=>{
+  const text=workbook.sheet({columns:["Case","Time"],rows:[["=A1<&",0]]});
+  assert.match(text,/=A1&lt;&amp;/);
+  assert.ok(!text.includes("<f>"));
+  assert.ok(text.includes("<v>0</v>"));
+});
+test("workbook contains each worksheet",async()=>{
+  const blob=workbook.build(reports.validation([]));
+  const bytes=Buffer.from(await blob.arrayBuffer());
+  assert.equal(bytes.readUInt32LE(),0x04034b50);
+  assert.equal(bytes.readUInt32LE(bytes.length-22),0x06054b50);
+  assert.ok(bytes.includes("xl/worksheets/sheet2.xml"));
+});
