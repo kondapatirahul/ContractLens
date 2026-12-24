@@ -96,3 +96,18 @@ Import accepts an Export results JSON file from Regression tests. Each import
 adds a sample at import time, including repeat imports. Export analysis writes
 filtered aggregate metrics, not a restorable regression report. Save original
 reports before reloading. Case names appear in exports.
+
+## PDF and Excel exports
+
+Use PDF or Excel next to the JSON action after a comparison, schema check,
+regression run or performance analysis. Comparisons include the entire report.
+Schema exports include every violation. Performance exports use the active
+filters and budget. Exported labels and paths can contain private information.
+
+No server or extra package is required. PDFs have a 500-page limit and
+represent non-ASCII characters as code points. Excel retains Unicode text,
+uses numeric timings and treats formula-like labels as text. Use JSON for
+cells over 32767 characters. The files are reports, not importable suites.
+
+To inspect an example, run node examples/export.cjs sample-output with a new
+directory name. Run python examples/check_exports.py sample-output to verify it.

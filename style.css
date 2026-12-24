@@ -126,3 +126,4 @@ summary{cursor:pointer;font-weight:650}
 .reportButtons button{color:#4432b4;background:#f2f0ff;border-color:#d8d4fc}
 .reportButtons button:disabled{opacity:.48}
 .reportButtons button:focus-visible{outline:3px solid #5144ce;outline-offset:3px}
+.reportHint{margin-top:32px;color:#52627b;font-size:14px;padding-top:16px;border-top:1px solid #dce2ee}
