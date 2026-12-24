@@ -46,6 +46,10 @@ function drawShelf() {
     const text = document.createElement("span");
     text.textContent = row.group+" / "+row.name+" / "+row.method+" "+row.url;
     line.append(text);
+    const open = document.createElement("button");
+    open.textContent = "Load";
+    open.onclick = () => openTemplate(row);
+    line.append(open);
     list.append(line);
   }
 }
@@ -60,3 +64,18 @@ async function refreshShelf() {
 }
 shelf("refreshShelf").onclick = refreshShelf;
 refreshShelf();
+
+function openTemplate(row) {
+  if (pending) return notifyShelf(Error("Cancel the running request first."));
+  if (["endpoint","headers","body"].some(id=>el(id).value) &&
+      !confirm("Replace the current request and clear its headers?")) return;
+  shelf("groupName").value = row.group;
+  shelf("requestName").value = row.name;
+  el("method").value = row.method;
+  el("method").onchange();
+  el("endpoint").value = row.url;
+  el("body").value = row.body;
+  el("headers").value = "";
+  invalidate();
+  el("endpoint").focus();
+}
