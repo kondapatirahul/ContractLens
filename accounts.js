@@ -19,6 +19,15 @@ function accounts(file) {
       if (!await matches(password,row)) return null;
       return {id:row.id,name:row.name};
     },
+    async change(id,current,next) {
+      const row = db.prepare("SELECT * FROM users WHERE id=?").get(id);
+      if (!await matches(current,row)) throw Error("Incorrect password.");
+      if (current === next) throw Error("Choose a different password.");
+      const {salt,digest} = await hash(next);
+      const result = db.prepare("UPDATE users SET salt=?, digest=? WHERE id=? AND digest=?")
+        .run(salt,digest,id,row.digest);
+      if (!result.changes) throw Error("Account changed.");
+    },
     close:()=>db.close(),
     async create(input,password) {
       const name = username(input);
