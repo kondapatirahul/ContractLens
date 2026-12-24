@@ -7,6 +7,10 @@ function readSuite() {
 function suiteMessage(message) {
   el("suiteNote").textContent = message;
 }
+let performanceRuns = [];
+function recordRun(report) {
+  performanceRuns = metrics.remember(performanceRuns,metrics.capture(report));
+}
 let lastRun;
 el("exportRun").onclick = () => downloadJson("regression-results.json",lastRun);
 function clearRun() {
@@ -40,7 +44,7 @@ function reviewSuite(results) {
 }
 el("runOffline").onclick = () => {
   clearRun();
-  try { reviewSuite(regression.offline(readSuite())); }
+  try { reviewSuite(regression.offline(readSuite())); recordRun(lastRun); }
   catch (error) { suiteMessage(error.message); }
 };
 el("exampleSuite").onclick = () => {
@@ -110,6 +114,7 @@ el("startRun").onclick = async () => {
     lastRun.mode = "live";
     lastRun.stopped = outcome.stopped;
     lastRun.planned = outcome.planned;
+    recordRun(lastRun);
     if (outcome.stopped) suiteMessage("Stopped after "+outcome.results.length+" of "+outcome.planned+" cases. Results are partial.");
   } catch (error) { suiteMessage(error.message); }
   finally {
