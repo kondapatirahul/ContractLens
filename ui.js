@@ -13,7 +13,9 @@ function route() {
   el("history").hidden = !historyPage;
   const accountPage = location.hash === "#account";
   el("account").hidden = !accountPage;
-  el("home").hidden = dashboard || requests || schemaPage || historyPage || accountPage;
+  const performancePage = location.hash === "#performance";
+  el("performance").hidden = !performancePage;
+  el("home").hidden = performancePage || dashboard || requests || schemaPage || historyPage || accountPage;
 }
 window.addEventListener("hashchange", route);
 route();

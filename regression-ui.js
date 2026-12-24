@@ -10,6 +10,8 @@ function suiteMessage(message) {
 let performanceRuns = [];
 function recordRun(report) {
   performanceRuns = metrics.remember(performanceRuns,metrics.capture(report));
+  el("metricMode").value = report.mode;
+  if (location.hash === "#performance") drawMetrics();
 }
 let lastRun;
 el("exportRun").onclick = () => downloadJson("regression-results.json",lastRun);
