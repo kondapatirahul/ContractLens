@@ -21,6 +21,42 @@ shelf("storeRequest").onclick = async () => {
     if (exists && !confirm("Replace the saved request named "+item.name+"?")) return;
     library.put(rows,item,exists);
     templates = await workspace("templates",old=>library.put(old,item,exists));
+    drawGroups();
     shelf("shelfNotice").textContent = "Saved "+item.name;
   } catch (error) { notifyShelf(error); }
 };
+
+function drawGroups() {
+  const select = shelf("groupFilter");
+  const previous = select.value;
+  select.replaceChildren(new Option("All collections",""));
+  const options = new Map(templates.map(row=>[row.group.toLowerCase(),row.group]));
+  for (const [value,name] of options) select.add(new Option(name,value));
+  if (options.has(previous)) select.value = previous;
+  drawShelf();
+}
+function drawShelf() {
+  const list = shelf("savedRequests");
+  list.replaceChildren();
+  const visible = library.search(templates,shelf("groupFilter").value,shelf("requestSearch").value);
+  if (!visible.length) list.textContent = "No matching requests.";
+  for (const row of visible) {
+    const line = document.createElement("div");
+    line.className = "bar";
+    const text = document.createElement("span");
+    text.textContent = row.group+" / "+row.name+" / "+row.method+" "+row.url;
+    line.append(text);
+    list.append(line);
+  }
+}
+shelf("groupFilter").onchange = drawShelf;
+shelf("requestSearch").oninput = drawShelf;
+async function refreshShelf() {
+  try {
+    templates = await workspace("templates");
+    drawGroups();
+    shelf("shelfNotice").textContent = templates.length+" saved requests";
+  } catch (error) { notifyShelf(error); }
+}
+shelf("refreshShelf").onclick = refreshShelf;
+refreshShelf();

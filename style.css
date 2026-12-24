@@ -84,3 +84,10 @@ summary{cursor:pointer;font-weight:650}
 #account form{background:white;padding:22px;border-radius:14px}
 #account input{display:block;width:100%;margin:6px 0 16px}
 #who{overflow-wrap:anywhere;max-width:100%}
+
+.shelf{background:white;border:1px solid #dce2ee;border-radius:12px;padding:16px;margin:16px 0}
+.shelf summary{color:#5144ce}
+.shelf select{padding:10px;border-radius:8px;max-width:100%;font:inherit}
+.shelf hr{margin:16px 0;border:0;border-top:1px solid #dce2ee}
+#savedRequests{max-height:280px;overflow:auto;margin-top:12px}
+#savedRequests .bar{border-top:1px solid #edf0f6;padding:10px 0;overflow-wrap:anywhere}
