@@ -96,3 +96,8 @@ summary{cursor:pointer;font-weight:650}
 #envList{min-width:150px}
 #saveEnv{margin:10px 0}
 #importShelf{margin:12px 0;display:block}
+
+#suiteInput{height:290px}
+#suiteResults{display:grid;gap:8px;max-height:420px;overflow:auto}
+#suiteResults article{padding:14px;overflow-wrap:anywhere;background:#f6f8fc}
+#suiteNote{font-weight:650;overflow-wrap:anywhere}
