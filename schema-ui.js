@@ -74,3 +74,20 @@ el("saveRule").onclick = () => {
     downloadJson("schema.json",rule);
   } catch (error) { el("outcome").textContent = error.message; }
 };
+
+function importSubject(text) {
+  if (el("subject").value && text !== el("subject").value && !confirm("Replace the response in Schema?")) return;
+  clearValidation();
+  el("subject").value = text;
+  location.hash = "schema";
+  route();
+  if (el("rules").value.trim()) el("validate").click();
+  else el("outcome").textContent = "Paste a schema or draft one from this response.";
+}
+for (const [button,id] of [["fromBase","a"],["fromNew","b"]]) {
+  el(button).onclick = () => {
+    try { readJson(id,"dashboard response"); }
+    catch (error) { el("summary").textContent = error.message; return; }
+    importSubject(el(id).value);
+  };
+}
