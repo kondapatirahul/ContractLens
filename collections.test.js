@@ -35,3 +35,10 @@ test("rejects duplicate variables, credentials and reserved names",()=>{
   for (const raw of ["base=x","x=1\nx=2","=none"]) assert.throws(()=>lib.environment("A",sample.url,raw));
   assert.throws(()=>lib.environment("A","https://a:b@example.test",""));
 });
+
+test("preset updates are case insensitive and bounded",()=>{
+  const item = lib.preset("Dev",sample.url,"id=1");
+  assert.equal(lib.savePreset([item],{...item,name:"DEV"}).length,1);
+  const rows = Array.from({length:20},(_,i)=>({...item,name:String(i)}));
+  assert.throws(()=>lib.savePreset(rows,item));
+});

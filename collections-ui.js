@@ -107,3 +107,49 @@ shelf("previewUrl").onclick = () => {
   try { shelf("previewText").textContent = resolvedEndpoint(); }
   catch (error) { shelf("previewText").textContent = error.message; }
 };
+
+let presets = [];
+shelf("saveEnv").onclick = async () => {
+  try {
+    const item = library.preset(shelf("envName").value,shelf("envBase").value,shelf("envValues").value);
+    const rows = await workspace("environments");
+    if (rows.some(row=>row.name.toLowerCase()===item.name.toLowerCase()) && !confirm("Overwrite "+item.name+"?")) return;
+    library.savePreset(rows,item);
+    presets = await workspace("environments",old=>library.savePreset(old,item));
+    drawPresets();
+    shelf("envNote").textContent = "Saved "+item.name;
+  } catch (error) { shelf("envNote").textContent = error.message; }
+};
+
+function drawPresets() {
+  shelf("envList").replaceChildren(...presets.map(x=>new Option(x.name,x.name)));
+  shelf("loadEnv").disabled = !presets.length;
+}
+async function loadPresets() {
+  try {
+    presets = await workspace("environments");
+    drawPresets();
+  } catch (error) { shelf("envNote").textContent = error.message; }
+}
+shelf("loadEnv").onclick = () => {
+  const item = presets.find(x=>x.name===shelf("envList").value);
+  if (!item || !confirm("Replace the environment and clear request headers?")) return;
+  shelf("envName").value = item.name;
+  shelf("envBase").value = item.base;
+  shelf("envValues").value = item.raw;
+  el("headers").value = "";
+  changedEnvironment();
+  shelf("previewUrl").click();
+  shelf("envNote").textContent = "Loaded "+item.name;
+};
+loadPresets();
+
+shelf("deleteEnv").onclick = async () => {
+  const name = shelf("envList").value;
+  if (!name || !confirm("Delete saved preset "+name+"? Current inputs will remain.")) return;
+  try {
+    presets = await workspace("environments",rows=>rows.filter(x=>x.name!==name));
+    drawPresets();
+    shelf("envNote").textContent = "Deleted "+name;
+  } catch (error) { shelf("envNote").textContent = error.message; }
+};
