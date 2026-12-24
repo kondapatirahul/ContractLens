@@ -61,3 +61,16 @@ summary{cursor:pointer;font-weight:650}
 #schema textarea{height:300px}
 #violations td:first-child{font-family:monospace;overflow-wrap:anywhere}
 #more{margin-top:16px}
+
+.savePanel{margin-top:20px;background:#edf1fb;border-radius:14px;padding:18px}
+.savePanel p{margin:8px 0 0;font-size:14px}
+#saveNote{overflow-wrap:anywhere;color:#344780}
+#savedList{display:grid;gap:12px}
+#savedList article{padding:16px 20px;overflow-wrap:anywhere}
+#savedList strong{font-size:18px}
+#savedList article>div{color:#52627b}
+#history h1{margin-top:10px}
+@media(max-width:600px){
+  nav{gap:12px;row-gap:6px}
+  .savePanel input{width:100%}
+}
