@@ -57,7 +57,8 @@
 <label>One per line<textarea id="headers" autocomplete="off" spellcheck="false" placeholder="Accept: application/json"></textarea></label>
 </details>
 <label id="bodyField" hidden>JSON body (optional)<textarea id="body" spellcheck="false"></textarea></label>
-<button class="primary" id="send">Send request</button>
+<div class="actions"><button class="primary" id="send">Send request</button>
+<button type="button" id="cancel" disabled>Cancel</button><small>30 S TIMEOUT / 2 MB LIMIT</small></div>
 </form>
 <p id="notice" role="status"></p>
 <article id="reply" hidden><strong id="status"></strong><pre id="payload"></pre></article>

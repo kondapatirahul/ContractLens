@@ -15,12 +15,13 @@ const client = (() => {
     const start = performance.now();
     const response = await transport(url, {
       ...options(input),
+      signal: input.signal,
       credentials: "omit",
       cache: "no-store",
       redirect: "error",
       referrerPolicy: "no-referrer"
     });
-    const text = await response.text();
+    const text = await readBody(response);
     return {
       status: response.status,
       ok: response.ok,
@@ -59,6 +60,40 @@ const client = (() => {
     return {method,headers,body};
   }
 
-  return {endpoint, options, parseHeaders, send};
+  async function readBody(response, limit = 2_000_000) {
+    if (!response.body) return "";
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let size = 0;
+    let text = "";
+    try {
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) return text + decoder.decode();
+        size += value.byteLength;
+        if (size > limit) {
+          await reader.cancel();
+          throw Error("Response exceeds the byte limit ("+limit+").");
+        }
+        text += decoder.decode(value,{stream:true});
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  function start(input, transport = fetch, timeout = 30000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(Error("Request timed out.")),timeout);
+    const promise = send({...input,signal:controller.signal},transport)
+      .catch(error => { throw controller.signal.reason || error; })
+      .finally(() => clearTimeout(timer));
+    return {
+      promise,
+      cancel: () => controller.abort(Error("Request cancelled."))
+    };
+  }
+
+  return {endpoint, start, readBody, options, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;

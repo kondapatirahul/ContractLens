@@ -38,3 +38,20 @@ test("validates methods and JSON before transport", () => {
     assert.equal(opts.headers.get("Content-Type"),"application/json");
   }
 });
+
+test("bounds bytes and handles empty replies", async () => {
+  assert.equal(await client.readBody(new Response(null,{status:204})),"");
+  await assert.rejects(client.readBody(new Response("abc"),2),/limit/);
+  assert.equal(await client.readBody(new Response("abc"),3),"abc");
+});
+function slow(target,{signal}) {
+  return new Promise((resolve,reject) => signal.addEventListener("abort",()=>reject(signal.reason)));
+}
+test("cancel stops pending transport", async () => {
+  const job = client.start({url},slow);
+  job.cancel();
+  await assert.rejects(job.promise,/cancelled/);
+});
+test("timeout stops pending transport", async () => {
+  await assert.rejects(client.start({url},slow,5).promise,/timed out/);
+});
