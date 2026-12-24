@@ -34,7 +34,7 @@ function reviewSuite(results) {
     el("suiteResults").append(item);
   }
   const totals = regression.summary(results);
-  lastRun = {summary:totals,results};
+  lastRun = {mode:"offline",summary:totals,results};
   el("exportRun").disabled = false;
   suiteMessage(totals.passed+" passed / "+totals.failed+" failed / "+totals.elapsedMs+" ms combined");
 }
@@ -88,4 +88,33 @@ el("previewRun").onclick = async () => {
   clearRun();
   try { showTargets(await livePlan()); }
   catch (error) { suiteMessage(error.message); }
+};
+
+let activeRun;
+el("stopRun").onclick = () => activeRun?.stop();
+el("startRun").onclick = async () => {
+  clearRun();
+  const controls = Array.from(el("regressionPanel").querySelectorAll("button,textarea,input"))
+    .filter(control=>control.id!=="stopRun" && control.id!=="exportRun");
+  controls.forEach(control=>control.disabled=true);
+  try {
+    const plan = await livePlan();
+    showTargets(plan);
+    if (!confirm("Send "+plan.length+" GET requests to these destinations?\n"+el("runTargets").textContent)) return;
+    el("stopRun").disabled = false;
+    activeRun = regression.batch(plan,input=>client.start(input),(done,total,name)=>{
+      suiteMessage("Running "+(done+1)+" of "+total+" / "+name);
+    });
+    const outcome = await activeRun.promise;
+    reviewSuite(outcome.results);
+    lastRun.mode = "live";
+    lastRun.stopped = outcome.stopped;
+    lastRun.planned = outcome.planned;
+    if (outcome.stopped) suiteMessage("Stopped after "+outcome.results.length+" of "+outcome.planned+" cases. Results are partial.");
+  } catch (error) { suiteMessage(error.message); }
+  finally {
+    activeRun = null;
+    el("stopRun").disabled = true;
+    controls.forEach(control=>control.disabled=false);
+  }
 };
