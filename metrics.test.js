@@ -55,3 +55,14 @@ test("budget includes the exact boundary and orders unmeasured cases last",()=>{
 test("case names cannot collide with inherited keys",()=>{
   assert.equal(metrics.cases([{...row(1),name:"constructor"}])[0].measured,1);
 });
+
+test("rejects malformed report sources and invalid timings",()=>{
+  for(const data of [null,{mode:"other",results:[]},{...report,stopped:"false"},
+    {...report,results:[{...row(-1),failures:[]}]},{...report,results:[row(3)]}]) {
+    assert.throws(()=>metrics.capture(data));
+  }
+});
+test("aggregate latency uses individual responses instead of run averages",()=>{
+  const runs=[metrics.capture(report),metrics.capture({...report,results:Array.from({length:20},()=>({...row(1),failures:[]}))})];
+  assert.equal(metrics.measure(runs.flatMap(run=>run.rows)).p95,1);
+});
