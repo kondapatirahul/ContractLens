@@ -15,6 +15,21 @@ const reports = (() => {
        rows:rows.map(row=>[row.path || "(root)",row.keyword,row.message])}
     ]);
   }
-  return {comparison,validation};
+  function regression(data) {
+    const rows = data.results;
+    const failed = rows.filter(row=>row.failures.length).length;
+    return create("Regression results",[
+      ["Mode",data.mode],["Run",data.stopped ? "Partial" : "Complete"],
+      ["Planned",data.planned ?? rows.length],["Completed",rows.length],
+      ["Passed",rows.length-failed],["Failed",failed]
+    ],[
+      {name:"Cases",columns:["Name","Result","HTTP","Time (ms)"],
+       rows:rows.map(r=>[r.name,r.failures.length ? "Failed" : "Passed",r.status ?? "No response",r.status===null ? null : r.ms])},
+      {name:"Failures",columns:["Name","Reason"],
+       rows:rows.flatMap(r=>r.failures.map(f=>[r.name,f]))}
+    ]);
+  }
+
+  return {comparison, regression,validation};
 })();
 if (typeof module !== "undefined") module.exports = reports;
