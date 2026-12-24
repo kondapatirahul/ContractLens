@@ -15,6 +15,9 @@ function drawMetrics() {
   el("metricNote").textContent = rows.length
     ? source+" / "+runs.length+" runs / "+stats.total+" checks / "+stats.measured+" timings"
     : "No matching samples. Run a suite or change the filters.";
+  const mix = el("statusMix");
+  mix.replaceChildren();
+  for (const [code,count] of metrics.statuses(rows)) mix.append(metricNode("strong",code+" ("+count+")"));
   const cards = el("metricCards");
   cards.replaceChildren();
   for (const [label,value] of [
