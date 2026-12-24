@@ -10,4 +10,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check browser scripts
+        run: |
+          for file in *.js; do node --check "$file" || exit 1; done
       - run: node --test
+      - name: Validate example responses
+        run: node validate.js examples/orders.schema.json examples/orders.json
