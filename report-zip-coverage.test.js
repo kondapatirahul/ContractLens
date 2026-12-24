@@ -55,3 +55,39 @@ test("uses the spreadsheet MIME type", () => {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   );
 });
+
+test("stores nested file paths in the ZIP directory", async () => {
+  const bytes = Buffer.from(
+    await reportZip({ "reports/2026/summary.txt": "done" }).arrayBuffer()
+  );
+  assert.ok(bytes.includes(Buffer.from("reports/2026/summary.txt")));
+});
+
+test("handles empty file contents", async () => {
+  const bytes = Buffer.from(
+    await reportZip({ "empty.txt": "" }).arrayBuffer()
+  );
+  assert.equal(bytes.readUInt32LE(0), 0x04034b50);
+  assert.equal(bytes.readUInt32LE(18), 0);
+  assert.equal(bytes.readUInt32LE(22), 0);
+});
+
+test("records UTF-8 byte lengths instead of character counts", async () => {
+  const content = "A" + String.fromCodePoint(0x1f30d);
+  const bytes = Buffer.from(
+    await reportZip({ "unicode.txt": content }).arrayBuffer()
+  );
+  const expected = Buffer.byteLength(content, "utf8");
+  assert.equal(bytes.readUInt32LE(18), expected);
+  assert.equal(bytes.readUInt32LE(22), expected);
+});
+
+test("records the correct central directory offset for multiple files", async () => {
+  const bytes = Buffer.from(
+    await reportZip({ "a.txt": "one", "b.txt": "two" }).arrayBuffer()
+  );
+  const end = bytes.length - 22;
+  const directoryOffset = bytes.readUInt32LE(end + 16);
+  assert.equal(bytes.readUInt32LE(directoryOffset), 0x02014b50);
+  assert.equal(bytes.readUInt32LE(directoryOffset + 46 + 5), 0x02014b50);
+});
