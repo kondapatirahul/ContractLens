@@ -29,6 +29,12 @@ const library = (() => {
     return rows.filter(row=>key(row)!==key(item));
   }
 
-  return {template, remove, key, put};
+  function search(rows,group,term) {
+    const needle = term.trim().toLowerCase();
+    return rows.filter(row=>(!group || row.group.toLowerCase()===group.toLowerCase()) &&
+      [row.name,row.method,row.url].some(value=>value.toLowerCase().includes(needle)));
+  }
+
+  return {template, search, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;
