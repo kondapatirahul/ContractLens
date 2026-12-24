@@ -56,7 +56,25 @@ function server(db) {
         return reply(400,{error:"Check the username and password. Registration needs an unused name."});
       } finally { gate.release(); }
     }
+    const files = ["style.css","archive.js","schema.js","client.js","compare.js","dashboard.js","ui.js",
+      "requests.js","schema-ui.js","history-ui.js"];
+    if (req.method === "GET" && (req.url === "/" || files.includes(req.url.slice(1)))) {
+      const file = req.url === "/" ? "index.html" : req.url.slice(1);
+      const type = {".js":"text/javascript",".css":"text/css",".html":"text/html"}[path.extname(file)];
+      return fs.readFile(path.join(__dirname,file),(error,bytes)=>{
+        if (error) return reply(404,{error:"Missing file."});
+        res.writeHead(200,{"Content-Type":type+"; charset=utf-8"});
+        res.end(bytes);
+      });
+    }
     return reply(404,{error:"Unknown route."});
   });
 }
 module.exports = server;
+
+if (require.main === module) {
+  const folder = path.join(__dirname,".contractlens");
+  fs.mkdirSync(folder,{recursive:true,mode:0o700});
+  const db = require("./accounts")(path.join(folder,"users.sqlite"));
+  server(db).listen(4173,"127.0.0.1",()=>console.log("Open http://127.0.0.1:4173"));
+}
