@@ -55,3 +55,16 @@ test("cancel stops pending transport", async () => {
 test("timeout stops pending transport", async () => {
   await assert.rejects(client.start({url},slow,5).promise,/timed out/);
 });
+
+test("shows only headers exposed by transport", async () => {
+  const result = await client.send({url},()=>new Response("ok",{headers:{"X-Trace":"xyz"}}));
+  assert.match(client.inspect(result,"headers"),/x-trace: xyz/);
+  assert.equal(result.bytes,2);
+});
+test("formatting preserves the original response", () => {
+  const text = '{"x":1}';
+  assert.match(client.inspect({text},"pretty"),/\n/);
+  assert.equal(client.inspect({text},"raw"),text);
+  assert.match(client.inspect({text:"<html>"},"pretty"),/<html>/);
+  assert.equal(client.inspect({headers:[]},"headers"),"(no visible headers)");
+});
