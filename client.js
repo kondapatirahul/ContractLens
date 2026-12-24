@@ -29,6 +29,23 @@ const client = (() => {
     };
   }
 
-  return {endpoint, send};
+  function parseHeaders(raw = "") {
+    const headers = new Headers();
+    for (const line of raw.split("\n")) {
+      if (!line.trim()) continue;
+      const index = line.indexOf(":");
+      const key = line.slice(0,index).trim().toLowerCase();
+      if (index < 1 || !/^[a-z0-9_-]+$/.test(key) || headers.has(key)) {
+        throw Error("Use a unique header name followed by a colon on each line.");
+      }
+      if (["cookie","host","content-length","origin","referer"].includes(key)) {
+        throw Error("Browser-controlled header: "+key);
+      }
+      headers.set(key,line.slice(index+1).trim());
+    }
+    return headers;
+  }
+
+  return {endpoint, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;
