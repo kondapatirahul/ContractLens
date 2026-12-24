@@ -21,3 +21,12 @@ test("null is JSON and missing body is not",()=>{
   assert.equal(engine.evaluate(item,{...ok,body:null}).failures.length,0);
   assert.equal(engine.evaluate(item,{status:200,ms:1}).failures.length,1);
 });
+
+test("offline summary distinguishes failed cases from checks",()=>{
+  const rows=engine.offline([{...rule,fixture:ok},{...rule,name:"Other",fixture:{status:400,ms:60}}]);
+  assert.deepEqual(engine.summary(rows),{total:2,passed:1,failed:1,elapsedMs:110});
+});
+test("offline fixtures require status and elapsed time",()=>{
+  assert.throws(()=>engine.offline([rule]));
+  assert.throws(()=>engine.offline([{...rule,fixture:{status:200}}]));
+});

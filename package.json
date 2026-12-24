@@ -1,1 +1,1 @@
-{"name":"contractlens","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test","validate":"node validate.js","compare":"node cli.js"}}
+{"name":"contractlens","version":"1.0.0","private":true,"scripts":{"regress":"node regress.js","start":"node server.js","test":"node --test","validate":"node validate.js","compare":"node cli.js"}}
