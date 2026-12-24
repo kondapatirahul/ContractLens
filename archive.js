@@ -49,6 +49,23 @@ const archive = (() => {
     });
   }
 
-  return {snapshot, store, insert};
+  function search(records,query,risk="all") {
+    const needle = query.toLowerCase().trim();
+    return records.filter(entry=>{
+      if (risk === "breaks") return entry.breaks > 0;
+      if (risk === "clean") return entry.rows.length === 0;
+      if (risk === "changed") return entry.rows.length > 0 && !entry.breaks;
+      return true;
+    }).filter(entry=>entry.name.toLowerCase().includes(needle) ||
+      entry.rows.some(row=>row.path.toLowerCase().includes(needle)));
+  }
+
+  function totals(entries) {
+    const changes = entries.reduce((n,e)=>n+e.rows.length,0);
+    const breaks = entries.reduce((n,e)=>n+e.breaks,0);
+    return {changes,breaks};
+  }
+
+  return {snapshot, totals, search, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
