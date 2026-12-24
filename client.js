@@ -96,6 +96,18 @@ const client = (() => {
     };
   }
 
-  return {endpoint, start, readBody, options, parseHeaders, send};
+  function inspect(result, mode) {
+    if (mode === "headers") {
+      return result.headers.map(([name,value]) => name+": "+value).join("\n") || "(no visible headers)";
+    }
+    if (!result.text) return "(empty response)";
+    if (mode === "pretty") {
+      try { return JSON.stringify(JSON.parse(result.text),null,2); }
+      catch { return "Cannot format JSON. Raw response follows.\n\n"+result.text; }
+    }
+    return result.text;
+  }
+
+  return {endpoint, inspect, start, readBody, options, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;
