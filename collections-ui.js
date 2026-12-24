@@ -143,3 +143,13 @@ shelf("loadEnv").onclick = () => {
   shelf("envNote").textContent = "Loaded "+item.name;
 };
 loadPresets();
+
+shelf("deleteEnv").onclick = async () => {
+  const name = shelf("envList").value;
+  if (!name || !confirm("Delete saved preset "+name+"? Current inputs will remain.")) return;
+  try {
+    presets = await workspace("environments",rows=>rows.filter(x=>x.name!==name));
+    drawPresets();
+    shelf("envNote").textContent = "Deleted "+name;
+  } catch (error) { shelf("envNote").textContent = error.message; }
+};
