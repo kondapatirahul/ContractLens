@@ -101,3 +101,4 @@ summary{cursor:pointer;font-weight:650}
 #suiteResults{display:grid;gap:8px;max-height:420px;overflow:auto}
 #suiteResults article{padding:14px;overflow-wrap:anywhere;background:#f6f8fc}
 #suiteNote{font-weight:650;overflow-wrap:anywhere}
+#runTargets{white-space:pre-wrap;overflow-wrap:anywhere;border-color:#dce2ee}
