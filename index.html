@@ -37,6 +37,8 @@
 <main id="dashboard" hidden>
 <div class="bar"><h1>Response dashboard</h1><div><button id="sample">Load example</button> <button id="clear">Clear</button></div></div>
 <p>Values are ignored. Arrays use the first item only. Check optional fields before treating a removal as a break.</p>
+<div class="bar"><a href="#requests">Fetch a response &rarr;</a>
+<button id="promote">Make new response the baseline</button></div>
 <section class="inputs"><label>Baseline response<textarea id="a" spellcheck="false" placeholder="Paste original JSON"></textarea></label>
 <label>New response<textarea id="b" spellcheck="false" placeholder="Paste updated JSON"></textarea></label></section>
 <div class="bar"><button class="primary" id="run">Compare responses &rarr;</button><strong id="summary" role="status"></strong></div>
