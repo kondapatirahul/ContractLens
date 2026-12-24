@@ -18,6 +18,7 @@ route();
 
 function reset(message) {
   report = [];
+  el("saveNote").textContent = "";
   category = "All";
   el("results").hidden = true;
   el("query").value = "";

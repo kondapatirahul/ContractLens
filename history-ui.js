@@ -32,3 +32,19 @@ async function loadHistory() {
 }
 window.addEventListener("hashchange",loadHistory);
 loadHistory();
+
+el("keepReport").onclick = async () => {
+  const current = report;
+  el("keepReport").disabled = true;
+  try {
+    const bytes = crypto.getRandomValues(new Uint32Array(4));
+    const entry = archive.snapshot(el("reportName").value,current,bytes.join("-"));
+    await archive.store(rows=>archive.insert(rows,entry));
+    if (report === current) el("saveNote").textContent = "Saved locally as "+entry.name;
+    await loadHistory();
+  } catch (error) {
+    if (report === current) el("saveNote").textContent = error.message;
+  } finally {
+    el("keepReport").disabled = false;
+  }
+};
