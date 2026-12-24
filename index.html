@@ -70,9 +70,15 @@
 <div id="savedRequests"></div>
 <p role="status" id="shelfNotice"></p>
 </details>
+<details class="shelf"><summary>Environment variables</summary>
+<p>Try {{base}}/orders/{{id}} with id=42. Variables apply to URLs only. Leave secrets out.</p>
+<label>Base URL<input id="envBase" placeholder="https://api.example.com"></label>
+<label>Variables, one per line<textarea id="envValues" placeholder="id=42"></textarea></label>
+<button id="previewUrl">Preview URL</button><p id="previewText" role="status"></p>
+</details>
 <form id="composer">
 <label>Method<select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label>
-<label>Endpoint<input id="endpoint" type="url" required placeholder="https://api.example.com/orders" autocomplete="off"></label>
+<label>Endpoint<input id="endpoint" type="text" required placeholder="https://api.example.com/orders" autocomplete="off"></label>
 <details><summary>Custom headers</summary>
 <label>One per line<textarea id="headers" autocomplete="off" spellcheck="false" placeholder="Accept: application/json"></textarea></label>
 </details>

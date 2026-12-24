@@ -34,11 +34,13 @@ composer.onsubmit = async event => {
   try {
     const method = el("method").value;
     const input = {
-      method, url: client.endpoint(el("endpoint").value),
+      method, url: resolvedEndpoint(),
       headers: el("headers").value,
       body: method === "GET" ? "" : el("body").value
     };
     client.options(input);
+    if (method === "GET" && el("endpoint").value.includes("{{") &&
+        !confirm("Send GET to "+input.url+"?")) return;
     if (method !== "GET" && !confirm(method+" "+input.url+"? This may change server data.")) return;
     el("notice").textContent = "Sending...";
     pending = client.start(input);
