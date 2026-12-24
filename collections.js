@@ -55,6 +55,22 @@ const library = (() => {
     return {name:label(name),base:url.href.replace(/\/$/,""),values};
   }
 
-  return {template, environment, search, remove, key, put};
+  function resolve(raw,env) {
+    if (!raw.includes("{{") && !raw.includes("}}")) return raw;
+    if (!env) throw Error("Select an environment first.");
+    if (!raw.startsWith("{{base}}/")) throw Error("Start variable URLs with {{base}}/.");
+    const suffix = raw.slice(8).replace(/\{\{([A-Za-z][A-Za-z0-9_]*)\}\}/g,(_,name)=>{
+      if (!Object.hasOwn(env.values,name)) throw Error("Missing variable: "+name);
+      const value = env.values[name];
+      if (value==="." || value==="..") throw Error("Invalid path variable.");
+      return encodeURIComponent(value);
+    });
+    if (suffix.includes("{{") || suffix.includes("}}")) throw Error("Invalid variable syntax.");
+    const target = new URL(env.base+suffix);
+    if (target.origin !== new URL(env.base).origin) throw Error("Unexpected request origin.");
+    return target.href;
+  }
+
+  return {template, resolve, environment, search, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;
