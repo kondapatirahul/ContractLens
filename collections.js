@@ -15,6 +15,20 @@ const library = (() => {
     }
     return {group:label(input.group),name:label(input.name),method,url:url.trim(),body:method==="GET" ? "" : body};
   }
-  return {template};
+  function key(item) {
+    return JSON.stringify([item.group,item.name]).toLowerCase();
+  }
+  function put(rows,input,replace=false) {
+    const item = template(input);
+    const other = rows.filter(row=>key(row)!==key(item));
+    if (!replace && other.length!==rows.length) throw Error("Name already used in this collection.");
+    if (other.length>=100) throw Error("Limit of 100 saved requests reached.");
+    return [item,...other];
+  }
+  function remove(rows,item) {
+    return rows.filter(row=>key(row)!==key(item));
+  }
+
+  return {template, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;
