@@ -63,7 +63,7 @@ async function loadHistory() {
   const ticket = ++refreshNumber;
   el("historyStatus").textContent = "Loading...";
   try {
-    const rows = await archive.store();
+    const rows = await profileStore();
     if (ticket !== refreshNumber) return;
     savedReports = rows;
     drawHistory();
@@ -84,7 +84,7 @@ el("keepReport").onclick = async () => {
   try {
     const bytes = crypto.getRandomValues(new Uint32Array(4));
     const entry = archive.snapshot(el("reportName").value,current,bytes.join("-"));
-    await archive.store(rows=>archive.insert(rows,entry));
+    await profileStore(rows=>archive.insert(rows,entry));
     if (report === current) el("saveNote").textContent = "Saved locally as "+entry.name;
     await loadHistory();
   } catch (error) {
@@ -135,7 +135,7 @@ function showDifference(first,second) {
 
 async function changeHistory(update) {
   try {
-    await archive.store(update);
+    await profileStore(update);
     await loadHistory();
   } catch (error) {
     el("historyStatus").textContent = error.message;
@@ -147,3 +147,8 @@ el("wipeHistory").onclick = () => {
     changeHistory(()=>[]);
   }
 };
+
+async function profileStore(update) {
+  const key = await profileKey();
+  return archive.store(update,globalThis.indexedDB,key);
+}

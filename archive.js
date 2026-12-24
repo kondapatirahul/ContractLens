@@ -12,7 +12,7 @@ const archive = (() => {
     return [entry,...records.filter(row=>row.id !== entry.id)].slice(0,50);
   }
 
-  function store(update, factory = globalThis.indexedDB) {
+  function store(update, factory = globalThis.indexedDB, key = "entries") {
     return new Promise((resolve,reject) => {
       if (!factory) return reject(Error("Browser storage is unavailable."));
       const open = factory.open("ContractLensHistory",1);
@@ -29,7 +29,7 @@ const archive = (() => {
         try {
           const tx = db.transaction("reports",update ? "readwrite" : "readonly");
           const table = tx.objectStore("reports");
-          const request = table.get("entries");
+          const request = table.get(key);
           let rows;
           tx.onabort = () => reject(Error("History operation failed. Check available storage."));
           tx.oncomplete = () => resolve(rows);
@@ -37,7 +37,7 @@ const archive = (() => {
             rows = request.result || [];
             if (update) {
               rows = update(rows);
-              table.put(rows,"entries");
+              table.put(rows,key);
             }
           };
         } catch (error) {

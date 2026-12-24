@@ -17,10 +17,23 @@ function showAccount(user) {
 function accountError(error) {
   el("accountStatus").textContent = error.message;
 }
+let profile;
+async function profileKey() {
+  if (!hosted) return "entries";
+  await readyAccount;
+  if (profile === undefined) throw Error("Account unavailable. Reload to retry.");
+  const current = await accountRequest("me");
+  if (current?.id !== profile?.id) throw Error("Session changed. Reload before using history.");
+  return current ? "user:"+current.id : "entries";
+}
+let readyAccount;
 if (!hosted) {
   el("accountStatus").textContent = "For accounts, run npm start and open http://127.0.0.1:4173. Offline tools still work.";
 } else {
-  accountRequest("me").then(showAccount).catch(accountError);
+  readyAccount = accountRequest("me").then(user=>{
+    profile = user;
+    showAccount(user);
+  }).catch(accountError);
 }
 el("access").onsubmit = async event => {
   event.preventDefault();
