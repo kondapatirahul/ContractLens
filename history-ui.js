@@ -17,6 +17,14 @@ function drawHistory() {
     const info = document.createElement("div");
     info.textContent = new Date(entry.now).toLocaleString()+" / "+entry.rows.length+" changes / "+entry.breaks+" potential breaks";
     card.append(title,info);
+    const detail = document.createElement("details");
+    const heading = document.createElement("summary");
+    heading.textContent = "Inspect changes";
+    detail.append(heading);
+    detail.ontoggle = () => {
+      if (detail.open && detail.children.length === 1) detail.append(historyTable(entry.rows));
+    };
+    card.append(detail);
     list.append(card);
   }
 }
@@ -59,3 +67,20 @@ el("refreshHistory").onclick = loadHistory;
 window.addEventListener("focus",loadHistory);
 el("findHistory").oninput = drawHistory;
 el("riskHistory").onchange = drawHistory;
+
+function historyTable(rows) {
+  if (!rows.length) return document.createTextNode("No structural changes.");
+  const table = document.createElement("table");
+  const header = table.createTHead().insertRow();
+  for (const name of ["Change","Field","Before","After"]) {
+    const cell = document.createElement("th");
+    cell.textContent = name;
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const item of rows) {
+    const row = body.insertRow();
+    for (const key of ["status","path","from","to"]) row.insertCell().textContent = item[key];
+  }
+  return table;
+}
