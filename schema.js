@@ -1,0 +1,55 @@
+const contracts = (() => {
+  const types = ["null","object","array","boolean","string","number","integer"];
+  const kind = x => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
+  const pointer = (path,key) => path+"/"+String(key).replaceAll("~","~0").replaceAll("/","~1");
+  const keywords = ["items","properties","required","additionalProperties","type","title","description"];
+
+  function check(rule, path = "") {
+    const fail = key => { throw Error("Invalid or unsupported rule at "+pointer(path,key)); };
+    if (kind(rule) !== "object") throw Error("Expected a schema object at "+(path || "root"));
+    for (const key of Object.keys(rule)) if (!keywords.includes(key)) fail(key);
+    if ("type" in rule && !types.includes(rule.type)) fail("type");
+    for (const key of ["title","description"]) {
+      if (key in rule && typeof rule[key] !== "string") fail(key);
+    }
+    if ("properties" in rule) {
+      if (kind(rule.properties) !== "object") fail("properties");
+      for (const [key,child] of Object.entries(rule.properties)) check(child,pointer(path+"/properties",key));
+    }
+    if ("required" in rule) {
+      const list = rule.required;
+      if (!Array.isArray(list) || list.some(x=>typeof x !== "string") || new Set(list).size !== list.length) fail("required");
+    }
+    if ("additionalProperties" in rule && typeof rule.additionalProperties !== "boolean") fail("additionalProperties");
+    if ("items" in rule) check(rule.items,path+"/items");
+  }
+
+  function validate(schema, value) {
+    check(schema);
+    const issues = [];
+    function visit(rule, data, path) {
+      const issue = (keyword,message,at=path) => issues.push({path:at,keyword,message});
+      if (rule.type && rule.type !== kind(data) && !(rule.type === "integer" && Number.isInteger(data))) {
+        return issue("type","Expected "+rule.type+", received "+kind(data));
+      }
+      if (kind(data) === "object") {
+        const props = rule.properties || {};
+        for (const key of rule.required || []) {
+          if (!Object.hasOwn(data,key)) issue("required","Missing required property",pointer(path,key));
+        }
+        for (const [key,item] of Object.entries(data)) {
+          const at = pointer(path,key);
+          if (Object.hasOwn(props,key)) visit(props[key],item,at);
+          else if (rule.additionalProperties === false) issue("additionalProperties","Unexpected property",at);
+        }
+      }
+      if (Array.isArray(data) && rule.items) {
+        data.forEach((item,i)=>visit(rule.items,item,pointer(path,i)));
+      }
+    }
+    visit(schema,value,"");
+    return issues;
+  }
+  return {validate,check};
+})();
+if (typeof module !== "undefined") module.exports = contracts;
