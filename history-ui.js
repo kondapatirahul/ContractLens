@@ -44,6 +44,10 @@ function drawHistory() {
       compareButton.onclick = () => showDifference(reference,entry);
       buttons.append(compareButton);
     }
+    const download = document.createElement("button");
+    download.textContent = "Export JSON";
+    download.onclick = () => downloadJson("comparison-"+entry.now+".json",entry);
+    buttons.append(download);
     card.append(buttons);
     list.append(card);
   }
