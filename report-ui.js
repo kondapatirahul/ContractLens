@@ -23,3 +23,5 @@ function reportButtons(id,read) {
   }
 }
 reportButtons("save",()=>reports.comparison(report));
+reportButtons("reportFile",()=>reports.validation(findings));
+reportButtons("exportRun",()=>reports.regression(lastRun));
