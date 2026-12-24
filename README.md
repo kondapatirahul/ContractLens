@@ -79,3 +79,20 @@ and load any needed environment. Preview destinations before confirming Run live
 Each request uses the existing timeout and response limit. CORS applies. Custom
 headers and cookies are omitted. Stop cancels the active request and leaves a
 partial report. Export includes case names and failure paths but no response bodies.
+
+## Performance
+
+Run a regression suite in Requests, then open Performance. The tab holds up to
+100 regression batches. Live and offline data are separate. Stopped runs are
+excluded by default. No background requests are made. This view does not
+include individual requests sent outside the regression runner.
+
+Percentiles use nearest rank across individual measured responses. Cases with
+the same name are grouped, even across environments. Use distinct names when
+comparing environments. Missing responses count as failures without timings.
+The initial 500 ms budget is adjustable and independent of test expectations.
+
+Import accepts an Export results JSON file from Regression tests. Each import
+adds a sample at import time, including repeat imports. Export analysis writes
+filtered aggregate metrics, not a restorable regression report. Save original
+reports before reloading. Case names appear in exports.

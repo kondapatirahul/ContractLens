@@ -172,13 +172,17 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <main id="performance" hidden>
 <small>REGRESSION TESTS</small>
 <h1>Performance</h1>
-<p>Last 100 runs in this tab. Reloading clears them. <a href="#requests">Run a suite</a></p>
+<p>Last 100 runs in this tab. Imported points show import time. Cases with identical names are grouped across suites. Reloading clears them. <a href="#requests">Run a suite</a></p>
 <div class="actions">
 <label>Source <select id="metricMode"><option value="live">Live requests</option><option value="offline">Offline fixtures</option></select></label>
 <label><input id="partialRuns" type="checkbox"> Include stopped runs</label>
 <input id="caseFilter" type="search" aria-label="Filter case names" placeholder="Filter case names">
 </div>
 <p id="metricNote" role="status"></p>
+<div class="actions"><button id="readMetrics">Import regression results</button>
+<button id="exportMetrics">Export analysis</button>
+<button id="clearMetrics">Clear tab data</button>
+<input type="file" id="metricFile" accept=".json,application/json" hidden></div>
 <section id="metricCards"></section>
 <article><h2>Case breakdown</h2>
 <label>P95 budget (ms) <input type="number" id="metricBudget" min="0" step="any" value="500"></label>
