@@ -56,3 +56,8 @@ button:disabled{opacity:.55;cursor:default}
 summary{cursor:pointer;font-weight:650}
 .views{margin-top:18px;gap:8px}
 .views button[aria-pressed=true]{background:#5144ce;color:white}
+#schema h1{margin-top:12px}
+#schema details{margin-bottom:20px}
+#schema textarea{height:300px}
+#violations td:first-child{font-family:monospace;overflow-wrap:anywhere}
+#more{margin-top:16px}

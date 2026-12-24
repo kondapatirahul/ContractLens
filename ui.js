@@ -7,7 +7,9 @@ function route() {
   el("dashboard").hidden = !dashboard;
   const requests = location.hash === "#requests";
   el("requests").hidden = !requests;
-  el("home").hidden = dashboard || requests;
+  const schemaPage = location.hash === "#schema";
+  el("schema").hidden = !schemaPage;
+  el("home").hidden = dashboard || requests || schemaPage;
 }
 window.addEventListener("hashchange", route);
 route();
