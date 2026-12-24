@@ -49,7 +49,17 @@ function drawShelf() {
     const open = document.createElement("button");
     open.textContent = "Load";
     open.onclick = () => openTemplate(row);
-    line.append(open);
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.onclick = async () => {
+      if (!confirm("Delete "+row.group+" / "+row.name+"?")) return;
+      try {
+        templates = await workspace("templates",old=>library.remove(old,row));
+        drawGroups();
+        shelf("shelfNotice").textContent = "Request deleted.";
+      } catch (error) { notifyShelf(error); }
+    };
+    line.append(open,remove);
     list.append(line);
   }
 }
