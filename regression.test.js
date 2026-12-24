@@ -45,3 +45,31 @@ test("non JSON fails only when schema is expected",()=>{
   assert.equal(engine.assess(rule,response).failures.length,1);
   assert.deepEqual(engine.assess({name:"Plain",status:200},response).failures,[]);
 });
+
+test("batch continues after a network failure without revealing URLs",async()=>{
+  const plan = [rule,{...rule,name:"Next"}].map(rule=>({rule,url:request.url}));
+  let calls = 0;
+  const run = engine.batch(plan,input=>{
+    assert.deepEqual(input,{url:request.url,method:"GET"});
+    calls++;
+    return {promise:calls===1 ? Promise.reject(Error(request.url)) :
+      Promise.resolve({status:200,ms:10,text:"[1]"})};
+  });
+  const outcome=await run.promise;
+  assert.equal(engine.summary(outcome.results).failed,1);
+  assert.ok(!JSON.stringify(outcome).includes(request.url));
+  assert.equal(calls,2);
+});
+test("stop cancels the current job and skips remaining work",async()=>{
+  let calls=0;
+  const item={rule,url:request.url};
+  const run=engine.batch([item,item],()=>{
+    calls++;
+    let cancel;
+    const promise=new Promise((resolve,reject)=>{cancel=()=>reject(Error("cancel"));});
+    return {promise,cancel};
+  });
+  run.stop();
+  assert.deepEqual(await run.promise,{results:[],stopped:true,planned:2});
+  assert.equal(calls,1);
+});

@@ -61,3 +61,21 @@ cleared on template or preset load. Loading a request does not send it.
 Export uses the collection dropdown, ignoring search text. All collections exports
 every saved template. Environments are excluded. Import accepts exported bundles
 and rejects duplicate names rather than replacing existing requests.
+
+## Regression testing
+
+In Requests, expand Regression tests. Load the example and run offline.
+Change the expected status on the first case to 201 to see a failure.
+Offline checks use fixture.status, fixture.ms and optional fixture.body.
+They do not measure current availability or speed. Save suites only with sanitized data.
+
+Run node regress.js examples/regression.json for CI. Exit codes are 0 for success,
+1 for failed checks and 2 for invalid input. Use an array of 1-50 unique case names.
+Each case requires name and status. Optional maxMs is inclusive. Optional schema uses
+the same subset as the Schema panel. Live-only cases may omit fixture.
+
+For live testing, save GET requests named like the cases, select one collection,
+and load any needed environment. Preview destinations before confirming Run live.
+Each request uses the existing timeout and response limit. CORS applies. Custom
+headers and cookies are omitted. Stop cancels the active request and leaves a
+partial report. Export includes case names and failure paths but no response bodies.
