@@ -44,3 +44,19 @@ test("all referenced browser scripts are served",async t=>{
     new (require("node:vm").Script)(await response.text());
   }
 });
+
+test("password change invalidates both sessions",async t=>{
+  const {get,post}=await setup(t);
+  const data={name:"owner",password:"original sample passphrase"};
+  const next="replacement sample passphrase";
+  const login=async route=>(await post(route,data)).headers.get("set-cookie").split(";")[0];
+  const first=await login("register");
+  const other=await login("login");
+  const change={current:data.password,next};
+  assert.equal((await post("password",change)).status,401);
+  assert.equal((await post("password",{current:next,next},first)).status,400);
+  assert.equal((await post("password",change,first)).status,200);
+  for (const key of [first,other]) assert.equal((await (await get("/api/me",key)).json()).user,null);
+  assert.equal((await post("login",data)).status,401);
+  assert.equal((await post("login",{...data,password:next})).status,200);
+});
