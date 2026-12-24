@@ -2,7 +2,7 @@ const contracts = (() => {
   const types = ["null","object","array","boolean","string","number","integer"];
   const kind = x => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
   const pointer = (path,key) => path+"/"+String(key).replaceAll("~","~0").replaceAll("/","~1");
-  const keywords = ["properties","required","additionalProperties","type","title","description"];
+  const keywords = ["items","properties","required","additionalProperties","type","title","description"];
 
   function check(rule, path = "") {
     const fail = key => { throw Error("Invalid or unsupported rule at "+pointer(path,key)); };
@@ -21,6 +21,7 @@ const contracts = (() => {
       if (!Array.isArray(list) || list.some(x=>typeof x !== "string") || new Set(list).size !== list.length) fail("required");
     }
     if ("additionalProperties" in rule && typeof rule.additionalProperties !== "boolean") fail("additionalProperties");
+    if ("items" in rule) check(rule.items,path+"/items");
   }
 
   function validate(schema, value) {
@@ -41,6 +42,9 @@ const contracts = (() => {
           if (Object.hasOwn(props,key)) visit(props[key],item,at);
           else if (rule.additionalProperties === false) issue("additionalProperties","Unexpected property",at);
         }
+      }
+      if (Array.isArray(data) && rule.items) {
+        data.forEach((item,i)=>visit(rule.items,item,pointer(path,i)));
       }
     }
     visit(schema,value,"");
