@@ -32,6 +32,16 @@ const metrics = (() => {
     return {mode:report.mode,partial:!!report.stopped,at,rows};
   }
 
-  return {measure, capture, statuses};
+  function select(runs,mode,includePartial=false,term="") {
+    const needle = term.trim().toLowerCase();
+    return runs.filter(run=>run.mode===mode && (includePartial || !run.partial))
+      .map(run=>({...run,rows:run.rows.filter(row=>row.name.toLowerCase().includes(needle))}))
+      .filter(run=>run.rows.length);
+  }
+  function remember(runs,entry) {
+    return [...runs,entry].slice(-100);
+  }
+
+  return {measure, remember, select, capture, statuses};
 })();
 if (typeof module !== "undefined") module.exports = metrics;
