@@ -15,6 +15,20 @@ function drawMetrics() {
   el("metricNote").textContent = rows.length
     ? source+" / "+runs.length+" runs / "+stats.total+" checks / "+stats.measured+" timings"
     : "No matching samples. Run a suite or change the filters.";
+  const trend = el("runTrend");
+  trend.replaceChildren();
+  const points = runs.map(run=>({...run,p95:metrics.measure(run.rows).p95})).reverse();
+  const scale = Math.max(1,...points.map(point=>point.p95 || 0));
+  for (const point of points) {
+    const line = document.createElement("div");
+    const label = new Date(point.at).toLocaleString()+(point.partial ? " (partial)" : "");
+    const bar = document.createElement("progress");
+    bar.max = scale;
+    bar.value = point.p95 || 0;
+    bar.setAttribute("aria-label",label+" P95 "+latency(point.p95));
+    line.append(metricNode("span",label),bar,metricNode("strong",latency(point.p95)));
+    trend.append(line);
+  }
   const mix = el("statusMix");
   mix.replaceChildren();
   for (const [code,count] of metrics.statuses(rows)) mix.append(metricNode("strong",code+" ("+count+")"));
