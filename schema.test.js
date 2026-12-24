@@ -34,3 +34,12 @@ test("object order does not affect choices",()=>{
   assert.throws(()=>check({enum:[x,y]}));
   assert.equal(validate({const:null},false).length,1);
 });
+
+test("sample drafts handle mixed arrays and special property names",()=>{
+  const {draft} = require("./schema");
+  const value = JSON.parse('{"__proto__":[1,"a"],"nested":[{"n":1}]}');
+  const schema = draft(value);
+  assert.deepEqual(validate(schema,value),[]);
+  assert.deepEqual(schema.properties["__proto__"],{type:"array"});
+  assert.equal(schema.properties.nested.items.properties.n.type,"number");
+});
