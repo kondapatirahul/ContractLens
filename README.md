@@ -30,3 +30,17 @@ keys and labels. Export needed records before clearing site data or changing ori
 Choose a reference in History, then compare a second report. Matching uses the path,
 change category and both type or count descriptions. An absent finding does not prove a fix.
 History cannot restore raw payloads. Clear all history removes even filtered-out saves.
+
+## Local accounts
+
+Use Node.js 22.18 or later. Run npm start and open http://127.0.0.1:4173/#account.
+The file-based version remains available without accounts. The server is intended
+for one trusted device, not public deployment. It accepts up to 12 credential
+operations per minute across all accounts, one at a time. Sessions last up to
+eight hours and end when the process stops. Account changes reload the app.
+Passwords are stored as salted scrypt hashes in .contractlens/users.sqlite.
+Keep that folder private. No password recovery service is provided.
+
+History stays in IndexedDB per origin and profile. This separates views, but
+anyone with browser storage access can inspect all local reports. File-based
+history does not migrate to localhost. Avoid storing secrets in labels and paths.

@@ -10,6 +10,7 @@ async function accountRequest(route,data) {
 }
 function showAccount(user) {
   el("who").textContent = user ? user.name : "Account";
+  el("changePassword").hidden = !user;
   el("logout").hidden = !user;
   el("access").hidden = !!user;
   el("accountStatus").textContent = user ? "Signed in as "+user.name : "Sign in or create a local account.";
@@ -64,3 +65,12 @@ if (hosted) {
   window.addEventListener("focus",refreshSession);
   setInterval(refreshSession,60000);
 }
+
+el("changePassword").onsubmit = async event => {
+  event.preventDefault();
+  try {
+    await accountRequest("password",{current:el("currentPass").value,next:el("nextPass").value});
+    location.reload();
+  } catch (error) { accountError(error); }
+  finally { el("changePassword").reset(); }
+};

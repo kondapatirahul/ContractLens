@@ -119,6 +119,12 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <p>Use 3-32 letters, numbers, underscores or hyphens for your name and 15-256 characters for your password.</p>
 <div class="actions"><button class="primary">Sign in</button><button id="register">Create account</button></div>
 </form>
+<form id="changePassword" hidden>
+<label>Current password<input type="password" id="currentPass" autocomplete="current-password" required maxlength="256"></label>
+<label>New password<input type="password" id="nextPass" autocomplete="new-password" required minlength="15" maxlength="256"></label>
+<p>Changing your password signs you out everywhere. Sign back in with your new password.</p>
+<button class="primary">Change password</button>
+</form>
 <button id="logout" hidden>Sign out</button>
 </main>
 <script src="archive.js"></script>
