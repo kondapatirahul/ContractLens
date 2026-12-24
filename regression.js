@@ -48,6 +48,17 @@ const regression = (() => {
     return suite;
   }
 
-  return {checkCase, checkSuite, evaluate};
+  function offline(suite) {
+    return checkSuite(suite).map(rule=>{
+      const sample = rule.fixture;
+      if (!sample || typeof sample !== "object") throw Error("Missing fixture for "+rule.name);
+      for (const key of Object.keys(sample)) {
+        if (!["status","ms","body"].includes(key)) throw Error("Unknown fixture field: "+key);
+      }
+      return evaluate(rule,sample);
+    });
+  }
+
+  return {checkCase, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
