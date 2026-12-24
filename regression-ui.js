@@ -7,7 +7,11 @@ function readSuite() {
 function suiteMessage(message) {
   el("suiteNote").textContent = message;
 }
+let lastRun;
+el("exportRun").onclick = () => downloadJson("regression-results.json",lastRun);
 function clearRun() {
+  lastRun = null;
+  el("exportRun").disabled = true;
   el("suiteResults").replaceChildren();
   suiteMessage("");
 }
@@ -29,6 +33,8 @@ function reviewSuite(results) {
     el("suiteResults").append(item);
   }
   const totals = regression.summary(results);
+  lastRun = {summary:totals,results};
+  el("exportRun").disabled = false;
   suiteMessage(totals.passed+" passed / "+totals.failed+" failed / "+totals.elapsedMs+" ms combined");
 }
 el("runOffline").onclick = () => {
