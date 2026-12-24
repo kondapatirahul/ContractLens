@@ -179,6 +179,8 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <input id="caseFilter" type="search" aria-label="Filter case names" placeholder="Filter case names">
 </div>
 <p id="metricNote" role="status"></p>
+<div class="actions"><button id="readMetrics">Import regression results</button>
+<input type="file" id="metricFile" accept=".json,application/json" hidden></div>
 <section id="metricCards"></section>
 <article><h2>Case breakdown</h2>
 <label>P95 budget (ms) <input type="number" id="metricBudget" min="0" step="any" value="500"></label>

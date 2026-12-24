@@ -36,7 +36,7 @@ function drawMetrics() {
   const scale = Math.max(1,...points.map(point=>point.p95 || 0));
   for (const point of points) {
     const line = document.createElement("div");
-    const label = new Date(point.at).toLocaleString()+(point.partial ? " (partial)" : "");
+    const label = (point.imported ? "Imported " : "")+new Date(point.at).toLocaleString()+(point.partial ? " (partial)" : "");
     const bar = document.createElement("progress");
     bar.max = scale;
     bar.value = point.p95 || 0;
@@ -62,3 +62,22 @@ function drawMetrics() {
 el("metricBudget").oninput = el("metricMode").onchange = el("partialRuns").onchange = el("caseFilter").oninput = drawMetrics;
 window.addEventListener("hashchange",drawMetrics);
 drawMetrics();
+
+el("readMetrics").onclick = () => el("metricFile").click();
+el("metricFile").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size>5000000) throw Error("Use a regression report smaller than 5 MB.");
+    const report = JSON.parse(await file.text());
+    const run = metrics.capture(report);
+    if (!run.rows.length) throw Error("No completed checks in this report.");
+    run.imported = true;
+    performanceRuns = metrics.remember(performanceRuns,run);
+    el("metricMode").value = run.mode;
+    el("partialRuns").checked = run.partial;
+    el("caseFilter").value = "";
+    drawMetrics();
+  } catch (error) { el("metricNote").textContent = error.message; }
+  finally { event.target.value = ""; }
+};
