@@ -31,3 +31,16 @@ test("register, sign out and sign back in",async t=>{
   assert.equal((await (await get("/api/me",cookie)).json()).user,null);
   assert.equal((await post("login",data)).status,200);
 });
+
+test("all referenced browser scripts are served",async t=>{
+  const {get}=await setup(t);
+  const page=await (await get("/")).text();
+  const scripts=[...page.matchAll(/<script src="([^"]+)"/g)].map(match=>match[1]);
+  assert.ok(scripts.includes("account-ui.js"));
+  for (const script of scripts) {
+    const response=await get("/"+script);
+    assert.equal(response.status,200);
+    assert.match(response.headers.get("content-type"),/javascript/);
+    new (require("node:vm").Script)(await response.text());
+  }
+});
