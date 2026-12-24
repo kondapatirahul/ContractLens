@@ -77,6 +77,10 @@ const archive = (() => {
     };
   }
 
-  return {snapshot, difference, totals, search, store, insert};
+  function remove(records,id) {
+    return records.filter(entry=>entry.id !== id);
+  }
+
+  return {snapshot, remove, difference, totals, search, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;

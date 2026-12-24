@@ -50,3 +50,41 @@ test("same field with a different type is a new finding",()=>{
 test("empty reference treats each finding as new",()=>{
   assert.deepEqual(archive.difference(reports[1],reports[0]).introduced,reports[0].rows);
 });
+
+test("delete keeps identically named reports with other IDs",()=>{
+  const entries = [{id:1,name:"A"},{id:2,name:"A"}];
+  assert.deepEqual(archive.remove(entries,1),[entries[1]]);
+  assert.equal(entries.length,2);
+});
+test("database updates wait for transaction completion",async()=>{
+  let stored, closed = false;
+  const factory = {
+    open() {
+      const request = {};
+      queueMicrotask(()=>{
+        request.result = {
+          close(){ closed=true; },
+          transaction(name,mode) {
+            assert.equal(name,"reports");
+            assert.equal(mode,"readwrite");
+            const tx = {objectStore:()=>({
+              get() {
+                const read = {result:reports};
+                queueMicrotask(()=>{ read.onsuccess(); tx.oncomplete(); });
+                return read;
+              },
+              put(value,key) { assert.equal(key,"entries"); stored=value; }
+            })};
+            return tx;
+          }
+        };
+        request.onsuccess();
+      });
+      return request;
+    }
+  };
+  const rows = await archive.store(items=>archive.remove(items,"a"),factory);
+  assert.deepEqual(rows,reports.slice(1));
+  assert.deepEqual(stored,rows);
+  assert.equal(closed,true);
+});

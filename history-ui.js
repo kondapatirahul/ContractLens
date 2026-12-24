@@ -44,6 +44,16 @@ function drawHistory() {
       compareButton.onclick = () => showDifference(reference,entry);
       buttons.append(compareButton);
     }
+    const download = document.createElement("button");
+    download.textContent = "Export JSON";
+    download.onclick = () => downloadJson("comparison-"+entry.now+".json",entry);
+    buttons.append(download);
+    const erase = document.createElement("button");
+    erase.textContent = "Delete";
+    erase.onclick = () => {
+      if (confirm("Delete "+entry.name+" from local history?")) changeHistory(rows=>archive.remove(rows,entry.id));
+    };
+    buttons.append(erase);
     card.append(buttons);
     list.append(card);
   }
@@ -60,6 +70,7 @@ async function loadHistory() {
   } catch (error) {
     if (ticket !== refreshNumber) return;
     savedReports = [];
+    el("historyDelta").hidden = true;
     el("savedList").replaceChildren();
     el("historyStatus").textContent = error.message;
   }
@@ -121,3 +132,18 @@ function showDifference(first,second) {
   panel.hidden = false;
   panel.scrollIntoView({block:"start"});
 }
+
+async function changeHistory(update) {
+  try {
+    await archive.store(update);
+    await loadHistory();
+  } catch (error) {
+    el("historyStatus").textContent = error.message;
+  }
+}
+
+el("wipeHistory").onclick = () => {
+  if (confirm("Permanently delete all saved comparisons in this browser, including hidden results?")) {
+    changeHistory(()=>[]);
+  }
+};
