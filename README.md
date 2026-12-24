@@ -18,3 +18,15 @@ Unlike the comparison dashboard, schema validation visits all array elements.
 Run node validate.js examples/orders.schema.json examples/orders.json
 and optionally append more response paths. Exit 0 means pass, 1 means violations,
 2 means invalid input or a file error. Paths use JSON Pointer, with the empty path for root.
+
+## Local history
+
+Run a comparison, enter a label and choose Save report. IndexedDB retains the last 50 saves
+in this browser profile and origin. Local file storage behavior depends on browser settings.
+If file storage is blocked, serve the app from a stable localhost address.
+Reports contain labels, timestamps, field names, types and array counts. Avoid sensitive
+keys and labels. Export needed records before clearing site data or changing origins.
+
+Choose a reference in History, then compare a second report. Matching uses the path,
+change category and both type or count descriptions. An absent finding does not prove a fix.
+History cannot restore raw payloads. Clear all history removes even filtered-out saves.

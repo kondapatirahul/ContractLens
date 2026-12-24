@@ -70,6 +70,7 @@ async function loadHistory() {
   } catch (error) {
     if (ticket !== refreshNumber) return;
     savedReports = [];
+    el("historyDelta").hidden = true;
     el("savedList").replaceChildren();
     el("historyStatus").textContent = error.message;
   }
@@ -140,3 +141,9 @@ async function changeHistory(update) {
     el("historyStatus").textContent = error.message;
   }
 }
+
+el("wipeHistory").onclick = () => {
+  if (confirm("Permanently delete all saved comparisons in this browser, including hidden results?")) {
+    changeHistory(()=>[]);
+  }
+};
