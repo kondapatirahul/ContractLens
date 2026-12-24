@@ -105,3 +105,43 @@ test("serves allowed CSS and JavaScript assets with correct content types",async
   assert.equal(js.status,200);
   assert.match(js.headers.get("content-type"),/javascript/);
 });
+
+test("rejects POST requests without an origin header",async t=>{
+  const {get}=await setup(t);
+  const origin=(await get("/")).url.replace(/\/$/,"");
+  const response=await fetch(origin+"/api/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:"tester",password:"valid test password"})
+  });
+  assert.equal(response.status,403);
+  assert.deepEqual(await response.json(),{error:"Local requests only."});
+});
+
+test("rejects duplicate account registration",async t=>{
+  const {post}=await setup(t);
+  const data={name:"duplicate-user",password:"valid test password"};
+  assert.equal((await post("register",data)).status,200);
+  const response=await post("register",data);
+  assert.equal(response.status,400);
+  assert.match((await response.json()).error,/unused name/);
+});
+
+test("rejects registration with invalid account details",async t=>{
+  const {post}=await setup(t);
+  const response=await post("register",{name:"",password:"short"});
+  assert.equal(response.status,400);
+  assert.match((await response.json()).error,/username and password/);
+});
+
+test("returns JSON 404 for unsupported HTTP methods",async t=>{
+  const {get}=await setup(t);
+  const origin=(await get("/")).url.replace(/\/$/,"");
+  const response=await fetch(origin+"/api/me",{
+    method:"PUT",
+    headers:{origin,"Content-Type":"application/json"}
+  });
+  assert.equal(response.status,404);
+  assert.deepEqual(await response.json(),{error:"Unknown route."});
+});
+
