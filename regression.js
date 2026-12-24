@@ -88,6 +88,36 @@ const regression = (() => {
     return evaluate(rule,sample);
   }
 
-  return {checkCase, assess, plan, summary, offline, checkSuite, evaluate};
+  function batch(plan,start,progress=()=>{}) {
+    let stopped = false;
+    let current;
+    async function execute() {
+      const results = [];
+      for (const {rule,url} of plan) {
+        if (stopped) break;
+        progress(results.length,plan.length,rule.name);
+        try {
+          current = start({url,method:"GET"});
+          const response = await current.promise;
+          if (stopped) break;
+          results.push(assess(rule,response));
+        } catch (error) {
+          if (stopped) break;
+          const reason = error.message==="Request timed out." ? error.message : "Request or validation failed.";
+          results.push({name:rule.name,status:null,ms:0,failures:[reason]});
+        } finally { current = null; }
+      }
+      return {results,stopped,planned:plan.length};
+    }
+    return {
+      promise:execute(),
+      stop() {
+        stopped = true;
+        current?.cancel();
+      }
+    };
+  }
+
+  return {checkCase, batch, assess, plan, summary, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
