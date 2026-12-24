@@ -20,7 +20,7 @@ const client = (() => {
       redirect: "error",
       referrerPolicy: "no-referrer"
     });
-    const text = await response.text();
+    const text = await readBody(response);
     return {
       status: response.status,
       ok: response.ok,
@@ -59,6 +59,28 @@ const client = (() => {
     return {method,headers,body};
   }
 
-  return {endpoint, options, parseHeaders, send};
+  async function readBody(response, limit = 2_000_000) {
+    if (!response.body) return "";
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let size = 0;
+    let text = "";
+    try {
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) return text + decoder.decode();
+        size += value.byteLength;
+        if (size > limit) {
+          await reader.cancel();
+          throw Error("Response exceeds the byte limit ("+limit+").");
+        }
+        text += decoder.decode(value,{stream:true});
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  return {endpoint, readBody, options, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;
