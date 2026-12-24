@@ -1,0 +1,54 @@
+const archive = (() => {
+  function snapshot(label,changes,id,now=Date.now()) {
+    const name = label.trim() || "Comparison";
+    if (name.length > 80) throw Error("Use a label of at most 80 characters.");
+    const rows = changes.map(({status,path,from,to})=>({status,path,from,to}));
+    if (JSON.stringify(rows).length > 200000) throw Error("Report too large for history. Use Export full JSON.");
+    const breaks = rows.filter(row=>["Type changed","Removed"].includes(row.status)).length;
+    return {id,name,now,rows,breaks};
+  }
+
+  function insert(records,entry) {
+    return [entry,...records.filter(row=>row.id !== entry.id)].slice(0,50);
+  }
+
+  function store(update, factory = globalThis.indexedDB) {
+    return new Promise((resolve,reject) => {
+      if (!factory) return reject(Error("Browser storage is unavailable."));
+      const open = factory.open("ContractLensHistory",1);
+      let blocked = false;
+      open.onblocked = () => {
+        blocked = true;
+        reject(Error("Close older ContractLens tabs and retry."));
+      };
+      open.onerror = () => reject(Error("Cannot open local history. Check browser storage settings."));
+      open.onupgradeneeded = () => open.result.createObjectStore("reports");
+      open.onsuccess = () => {
+        const db = open.result;
+        if (blocked) return db.close();
+        try {
+          const tx = db.transaction("reports",update ? "readwrite" : "readonly");
+          const table = tx.objectStore("reports");
+          const request = table.get("entries");
+          let rows;
+          tx.onabort = () => reject(Error("History operation failed. Check available storage."));
+          tx.oncomplete = () => resolve(rows);
+          request.onsuccess = () => {
+            rows = request.result || [];
+            if (update) {
+              rows = update(rows);
+              table.put(rows,"entries");
+            }
+          };
+        } catch (error) {
+          reject(error);
+        } finally {
+          db.close();
+        }
+      };
+    });
+  }
+
+  return {snapshot, store, insert};
+})();
+if (typeof module !== "undefined") module.exports = archive;
