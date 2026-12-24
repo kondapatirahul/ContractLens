@@ -14,6 +14,11 @@ function accounts(file) {
   `);
   const lookup = name => db.prepare("SELECT * FROM users WHERE name=?").get(name);
   return {
+    async verify(input,password) {
+      const row = lookup(username(input));
+      if (!await matches(password,row)) return null;
+      return {id:row.id,name:row.name};
+    },
     close:()=>db.close(),
     async create(input,password) {
       const name = username(input);
