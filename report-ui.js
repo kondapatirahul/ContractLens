@@ -8,6 +8,9 @@ function downloadReport(doc,format) {
 }
 function reportButtons(id,read) {
   const source=el(id);
+  const group=document.createElement("span");
+  group.className="reportButtons";
+  source.after(group);
   for (const format of ["pdf","xlsx"]) {
     const button=document.createElement("button");
     button.type="button";
@@ -19,7 +22,9 @@ function reportButtons(id,read) {
         downloadReport(read(),format);
       } catch (error) { alert(error.message); }
     };
-    source.parentElement.append(button);
+    button.disabled=source.disabled;
+    new MutationObserver(()=>{button.disabled=source.disabled;}).observe(source,{attributes:true,attributeFilter:["disabled"]});
+    group.append(button);
   }
 }
 reportButtons("save",()=>reports.comparison(report));
