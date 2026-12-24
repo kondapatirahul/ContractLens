@@ -1,0 +1,39 @@
+const hosted = location.protocol === "http:" && location.host === "127.0.0.1:4173";
+async function accountRequest(route,data) {
+  const options = data ? {
+    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
+  } : {};
+  const response = await fetch("/api/"+route,options);
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || "Account request failed.");
+  return result.user;
+}
+function showAccount(user) {
+  el("who").textContent = user ? user.name : "Account";
+  el("logout").hidden = !user;
+  el("access").hidden = !!user;
+  el("accountStatus").textContent = user ? "Signed in as "+user.name : "Sign in or create a local account.";
+}
+function accountError(error) {
+  el("accountStatus").textContent = error.message;
+}
+if (!hosted) {
+  el("accountStatus").textContent = "For accounts, run npm start and open http://127.0.0.1:4173. Offline tools still work.";
+} else {
+  accountRequest("me").then(showAccount).catch(accountError);
+}
+el("access").onsubmit = async event => {
+  event.preventDefault();
+  const route = event.submitter === el("register") ? "register" : "login";
+  try {
+    await accountRequest(route,{name:el("loginName").value,password:el("loginPassword").value});
+    location.reload();
+  } catch (error) { accountError(error); }
+  finally { el("loginPassword").value = ""; }
+};
+el("logout").onclick = async () => {
+  try {
+    await accountRequest("logout",{});
+    location.reload();
+  } catch (error) { accountError(error); }
+};

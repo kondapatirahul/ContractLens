@@ -11,7 +11,9 @@ function route() {
   el("schema").hidden = !schemaPage;
   const historyPage = location.hash === "#history";
   el("history").hidden = !historyPage;
-  el("home").hidden = dashboard || requests || schemaPage || historyPage;
+  const accountPage = location.hash === "#account";
+  el("account").hidden = !accountPage;
+  el("home").hidden = dashboard || requests || schemaPage || historyPage || accountPage;
 }
 window.addEventListener("hashchange", route);
 route();
