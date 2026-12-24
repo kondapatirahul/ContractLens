@@ -43,3 +43,15 @@ test("retention keeps the latest hundred",()=>{
   assert.equal(runs.length,100);
   assert.equal(runs[0].at,1);
 });
+
+test("budget includes the exact boundary and orders unmeasured cases last",()=>{
+  const rows=[row(10),{...row(0,null),name:"Missing"},{...row(11),name:"Slow"}];
+  const cases=metrics.budget(rows,10);
+  assert.deepEqual(cases.map(c=>c.name),["Slow","Orders","Missing"]);
+  assert.deepEqual(cases.map(c=>c.verdict),["Over","Within","No timing"]);
+  assert.throws(()=>metrics.budget(rows,NaN));
+  assert.throws(()=>metrics.budget(rows,-1));
+});
+test("case names cannot collide with inherited keys",()=>{
+  assert.equal(metrics.cases([{...row(1),name:"constructor"}])[0].measured,1);
+});
