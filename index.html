@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a></nav></header>
+<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a></nav></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
@@ -47,7 +47,19 @@
 <table><thead><tr><th>Change</th><th>Field path</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></article>
 </div>
 </main>
+<main id="requests" hidden>
+<h1>API requests</h1>
+<p>Use an endpoint you have permission to test. Browser CORS rules apply. Cookies are omitted.</p>
+<form id="composer">
+<label>Endpoint<input id="endpoint" type="url" required placeholder="https://api.example.com/orders" autocomplete="off"></label>
+<button class="primary" id="send">Send GET</button>
+</form>
+<p id="notice" role="status"></p>
+<article id="reply" hidden><strong id="status"></strong><pre id="payload"></pre></article>
+</main>
+<script src="client.js"></script>
 <script src="compare.js"></script>
 <script src="dashboard.js"></script>
 <script src="ui.js"></script>
+<script src="requests.js"></script>
 </body></html>

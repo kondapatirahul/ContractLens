@@ -5,7 +5,9 @@ let category = "All";
 function route() {
   const dashboard = location.hash === "#dashboard";
   el("dashboard").hidden = !dashboard;
-  el("home").hidden = dashboard;
+  const requests = location.hash === "#requests";
+  el("requests").hidden = !requests;
+  el("home").hidden = dashboard || requests;
 }
 window.addEventListener("hashchange", route);
 route();
