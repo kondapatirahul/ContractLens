@@ -35,6 +35,27 @@ function server(db) {
     const token = readCookie(req.headers.cookie);
     const user = tokens.get(token);
     if (req.method === "GET" && req.url === "/api/me") return reply(200,{user:user || null});
+    if (req.method === "POST" && ["/api/login","/api/register","/api/logout"].includes(req.url)) {
+      let data;
+      try { data = await body(req); }
+      catch { return reply(400,{error:"Invalid JSON request."}); }
+      if (req.url === "/api/logout") {
+        tokens.revoke(token);
+        res.setHeader("Set-Cookie",cookie(""));
+        return reply(200,{user:null});
+      }
+      if (!gate.acquire()) return reply(429,{error:"Busy or too many attempts. Try again later."});
+      try {
+        const register = req.url === "/api/register";
+        const account = await db[register ? "create" : "verify"](data.name,data.password);
+        if (!account) return reply(401,{error:"Incorrect username or password."});
+        tokens.revoke(token);
+        res.setHeader("Set-Cookie",cookie(tokens.issue(account)));
+        return reply(200,{user:account});
+      } catch {
+        return reply(400,{error:"Check the username and password. Registration needs an unused name."});
+      } finally { gate.release(); }
+    }
     return reply(404,{error:"Unknown route."});
   });
 }
