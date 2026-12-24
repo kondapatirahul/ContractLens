@@ -1,0 +1,53 @@
+const regression = (() => {
+  const schema = typeof module === "undefined" ? contracts : require("./schema");
+  function status(value) {
+    if (!Number.isInteger(value) || value < 100 || value > 599) throw Error("Expected an HTTP status from 100 to 599.");
+  }
+  function duration(value) {
+    if (!Number.isFinite(value) || value < 0) throw Error("Use nonnegative milliseconds.");
+  }
+  function checkCase(rule) {
+    if (!rule || typeof rule.name !== "string" || !rule.name.trim() ||
+        rule.name !== rule.name.trim() || rule.name.length > 60) throw Error("Use a case name of 1-60 characters without outer spaces.");
+    for (const key of Object.keys(rule)) {
+      if (!["name","status","maxMs","schema","fixture"].includes(key)) throw Error("Unknown case field: "+key);
+    }
+    status(rule.status);
+    if (Object.hasOwn(rule,"maxMs")) duration(rule.maxMs);
+    if (Object.hasOwn(rule,"schema")) schema.check(rule.schema);
+  }
+  function evaluate(rule,response) {
+    checkCase(rule);
+    status(response.status);
+    duration(response.ms);
+    const failures = [];
+    if (response.status !== rule.status) failures.push("Expected HTTP "+rule.status);
+    if (response.ms > rule.maxMs) failures.push("Exceeded "+rule.maxMs+" ms");
+    if (rule.schema) {
+      if (!Object.hasOwn(response,"body")) failures.push("Expected a JSON response");
+      else {
+        for (const issue of schema.validate(rule.schema,response.body)) {
+          failures.push((issue.path || "(root)")+" / "+issue.keyword+" / "+issue.message);
+        }
+      }
+    }
+    return {name:rule.name,status:response.status,ms:response.ms,failures};
+  }
+
+  function checkSuite(suite) {
+    if (!Array.isArray(suite) || suite.length < 1 || suite.length > 50) throw Error("Use an array of 1 to 50 cases.");
+    const names = new Set();
+    suite.forEach((rule,i)=>{
+      try {
+        checkCase(rule);
+        const key = rule.name.toLowerCase();
+        if (names.has(key)) throw Error("Duplicate name: "+rule.name);
+        names.add(key);
+      } catch (error) { throw Error("Case "+(i+1)+": "+error.message); }
+    });
+    return suite;
+  }
+
+  return {checkCase, checkSuite, evaluate};
+})();
+if (typeof module !== "undefined") module.exports = regression;
