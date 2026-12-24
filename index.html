@@ -61,7 +61,9 @@
 <button type="button" id="cancel" disabled>Cancel</button><small>30 S TIMEOUT / 2 MB LIMIT</small></div>
 </form>
 <p id="notice" role="status"></p>
-<article id="reply" hidden><strong id="status"></strong><pre id="payload"></pre></article>
+<article id="reply" hidden><strong id="status"></strong><div class="actions views">
+<button data-view="pretty">Formatted</button><button data-view="raw">Raw</button><button data-view="headers">Headers</button>
+</div><pre id="payload"></pre></article>
 </main>
 <script src="client.js"></script>
 <script src="compare.js"></script>
