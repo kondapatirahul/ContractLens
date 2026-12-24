@@ -108,6 +108,13 @@ const client = (() => {
     return result.text;
   }
 
-  return {endpoint, inspect, start, readBody, options, parseHeaders, send};
+  function comparisonText(result) {
+    if (!result || !result.text.trim()) throw Error("The response is empty.");
+    try { JSON.parse(result.text); }
+    catch { throw Error("Only JSON responses can be compared."); }
+    return result.text;
+  }
+
+  return {endpoint, comparisonText, inspect, start, readBody, options, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;
