@@ -84,3 +84,33 @@ test("two captured orders reveal a changed type", async () => {
     {status:"Type changed",path:'$["id"]',from:"number",to:"string"}
   ]);
 });
+
+test("normalizes URLs and rejects unsupported protocols",()=>{
+  assert.equal(client.endpoint("HTTP://Example.test/path#part"),"http://example.test/path");
+  for(const value of ["ftp://example.test","javascript:alert(1)","https://user@example.test","https://:pass@example.test"]){
+    assert.throws(()=>client.endpoint(value));
+  }
+});
+
+test("rejects malformed and browser-controlled headers",()=>{
+  for(const header of ["X-Test","X Test: value","Origin: https://example.test","Referer: https://example.test","Content-Length: 4","Host: example.test"]){
+    assert.throws(()=>client.parseHeaders(header));
+  }
+});
+
+test("preserves explicit content type and supports JSON scalar bodies",()=>{
+  const opts=client.options({
+    method:"POST",
+    headers:"Content-Type: application/custom",
+    body:'{"active":true}'
+  });
+  assert.equal(opts.headers.get("content-type"),"application/custom");
+  assert.equal(opts.body,'{"active":true}');
+  assert.equal(client.options({method:"POST",body:"null"}).body,"null");
+});
+
+test("counts UTF-8 response bytes instead of JavaScript characters",async()=>{
+  const result=await client.send({url},()=>new Response("café"));
+  assert.equal(result.text,"café");
+  assert.equal(result.bytes,new TextEncoder().encode("café").length);
+});
