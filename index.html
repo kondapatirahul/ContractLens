@@ -83,6 +83,14 @@
 <label>Variables, one per line<textarea id="envValues" placeholder="id=42"></textarea></label>
 <button id="previewUrl">Preview URL</button><p id="previewText" role="status"></p>
 </details>
+<details class="shelf" id="regressionPanel">
+<summary>Regression tests</summary>
+<p>Provide an array of cases. Each needs a name and expected HTTP status. Add maxMs or schema for extra checks. Offline runs use the supplied fixture values.</p>
+<label>Suite JSON<textarea id="suiteInput" spellcheck="false"></textarea></label>
+<div class="actions"><button id="exampleSuite">Load example</button>
+<button id="runOffline" class="primary">Run offline</button></div>
+<p role="status" id="suiteNote"></p>
+</details>
 <form id="composer">
 <label>Method<select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label>
 <label>Endpoint<input id="endpoint" type="text" required placeholder="https://api.example.com/orders" autocomplete="off"></label>
@@ -164,4 +172,6 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="history-ui.js"></script>
 <script src="collections.js"></script>
 <script src="collections-ui.js"></script>
+<script src="regression.js"></script>
+<script src="regression-ui.js"></script>
 </body></html>
