@@ -81,3 +81,24 @@ el("metricFile").onchange = async event => {
   } catch (error) { el("metricNote").textContent = error.message; }
   finally { event.target.value = ""; }
 };
+
+el("exportMetrics").onclick = () => {
+  const runs = selectedRuns();
+  const rows = runs.flatMap(run=>run.rows);
+  const threshold = el("metricBudget").valueAsNumber;
+  try {
+    if (!rows.length) throw Error("No samples to export.");
+    const data = {
+      source:el("metricMode").value,
+      includesPartial:el("partialRuns").checked,
+      caseFilter:el("caseFilter").value,
+      thresholdMs:threshold,
+      summary:metrics.measure(rows),
+      statuses:metrics.statuses(rows),
+      cases:metrics.budget(rows,threshold),
+      runs:runs.map(run=>({recordedAt:new Date(run.at).toISOString(),imported:!!run.imported,
+        partial:run.partial,...metrics.measure(run.rows)}))
+    };
+    downloadJson("performance.json",data);
+  } catch (error) { el("metricNote").textContent = error.message; }
+};
