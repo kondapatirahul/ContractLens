@@ -5,6 +5,9 @@ function invalidate() {
   el("payload").textContent = "";
   el("notice").textContent = "";
 }
+el("method").onchange = () => {
+  el("bodyField").hidden = el("method").value === "GET";
+};
 composer.oninput = invalidate;
 composer.onsubmit = async event => {
   event.preventDefault();
@@ -12,7 +15,14 @@ composer.onsubmit = async event => {
   invalidate();
   el("send").disabled = true;
   try {
-    const input = {url: el("endpoint").value};
+    const method = el("method").value;
+    const input = {
+      method, url: client.endpoint(el("endpoint").value),
+      headers: el("headers").value,
+      body: method === "GET" ? "" : el("body").value
+    };
+    client.options(input);
+    if (method !== "GET" && !confirm(method+" "+input.url+"? This may change server data.")) return;
     el("notice").textContent = "Sending...";
     const result = await client.send(input);
     el("notice").textContent = "";
