@@ -67,7 +67,7 @@ function server(db) {
         return reply(400,{error:"Check the username and password. Registration needs an unused name."});
       } finally { gate.release(); }
     }
-    const files = ["style.css","account-ui.js","archive.js","schema.js","client.js","compare.js","dashboard.js","ui.js",
+    const files = ["style.css","collections.js","collections-ui.js","account-ui.js","archive.js","schema.js","client.js","compare.js","dashboard.js","ui.js",
       "requests.js","schema-ui.js","history-ui.js"];
     if (req.method === "GET" && (req.url === "/" || files.includes(req.url.slice(1)))) {
       const file = req.url === "/" ? "index.html" : req.url.slice(1);

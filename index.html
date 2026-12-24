@@ -58,6 +58,14 @@
 <main id="requests" hidden>
 <h1>API requests</h1>
 <p>Use an endpoint you have permission to test. Browser CORS rules apply. Cookies are omitted.</p>
+<details class="shelf">
+<summary>Request collections</summary>
+<p>Save method, URL and JSON body locally. Headers are excluded. Keep secrets out of URLs and bodies.</p>
+<div class="actions"><input id="groupName" aria-label="Collection" maxlength="60" placeholder="Collection">
+<input id="requestName" aria-label="Request name" maxlength="60" placeholder="Request name">
+<button id="storeRequest">Save request</button></div>
+<p role="status" id="shelfNotice"></p>
+</details>
 <form id="composer">
 <label>Method<select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label>
 <label>Endpoint<input id="endpoint" type="url" required placeholder="https://api.example.com/orders" autocomplete="off"></label>
@@ -137,4 +145,6 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="schema-ui.js"></script>
 <script src="account-ui.js"></script>
 <script src="history-ui.js"></script>
+<script src="collections.js"></script>
+<script src="collections-ui.js"></script>
 </body></html>
