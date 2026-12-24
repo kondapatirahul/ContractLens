@@ -68,3 +68,19 @@ test("formatting preserves the original response", () => {
   assert.match(client.inspect({text:"<html>"},"pretty"),/<html>/);
   assert.equal(client.inspect({headers:[]},"headers"),"(no visible headers)");
 });
+
+test("comparison rejects non-JSON and keeps exact input", () => {
+  for (const text of [""," ","<html>","{"]) assert.throws(()=>client.comparisonText({text}));
+  for (const text of ["null","false","0","  [1] "]) assert.equal(client.comparisonText({text}),text);
+});
+test("two captured orders reveal a changed type", async () => {
+  const {compare} = require("./compare");
+  const captured = [];
+  for (const id of [1,"1"]) {
+    const result = await client.send({url},()=>Response.json({id}));
+    captured.push(JSON.parse(client.comparisonText(result)));
+  }
+  assert.deepEqual(compare(...captured),[
+    {status:"Type changed",path:'$["id"]',from:"number",to:"string"}
+  ]);
+});
