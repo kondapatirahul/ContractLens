@@ -18,6 +18,20 @@ const metrics = (() => {
     return [...groups].sort(([a],[b])=>a.localeCompare(b));
   }
 
-  return {measure, statuses};
+  function capture(report,at=Date.now()) {
+    if (!report || !["live","offline"].includes(report.mode) || !Array.isArray(report.results) ||
+        report.results.length>50 || (report.stopped !== undefined && typeof report.stopped !== "boolean")) {
+      throw Error("Expected a ContractLens regression report.");
+    }
+    const rows = report.results.map(({name,status,ms,failures})=>{
+      if (typeof name !== "string" || !name.trim() || name.length>60 ||
+          (status !== null && (!Number.isInteger(status) || status<100 || status>599)) ||
+          !Number.isFinite(ms) || ms<0 || !Array.isArray(failures)) throw Error("Invalid regression result.");
+      return {name,status,ms:status===null ? null : ms,failed:failures.length>0 || status===null};
+    });
+    return {mode:report.mode,partial:!!report.stopped,at,rows};
+  }
+
+  return {measure, capture, statuses};
 })();
 if (typeof module !== "undefined") module.exports = metrics;
