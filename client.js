@@ -15,6 +15,7 @@ const client = (() => {
     const start = performance.now();
     const response = await transport(url, {
       ...options(input),
+      signal: input.signal,
       credentials: "omit",
       cache: "no-store",
       redirect: "error",
@@ -81,6 +82,18 @@ const client = (() => {
     }
   }
 
-  return {endpoint, readBody, options, parseHeaders, send};
+  function start(input, transport = fetch, timeout = 30000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(Error("Request timed out.")),timeout);
+    const promise = send({...input,signal:controller.signal},transport)
+      .catch(error => { throw controller.signal.reason || error; })
+      .finally(() => clearTimeout(timer));
+    return {
+      promise,
+      cancel: () => controller.abort(Error("Request cancelled."))
+    };
+  }
+
+  return {endpoint, start, readBody, options, parseHeaders, send};
 })();
 if (typeof module !== "undefined") module.exports = client;
