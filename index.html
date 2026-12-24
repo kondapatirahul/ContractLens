@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a></nav></header>
+<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a></nav></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
@@ -69,9 +69,26 @@
 <div class="actions"><button id="baseline">Use as baseline</button>
 <button id="candidate">Use as new response</button></div></article>
 </main>
+<main id="schema" hidden>
+<small>CONTRACT TESTING</small>
+<h1>Validate a response</h1>
+<p>Use the supported JSON Schema subset. Unsupported keywords stop the check.</p>
+<details><summary>Supported rules</summary>
+<p>Single type, properties, required, boolean additionalProperties, items, minItems, maxItems,
+minLength, maxLength, minimum, maximum, enum and const. Title and description are annotations.
+Use object schemas only. References, patterns and combinations are unsupported.</p></details>
+<section class="inputs">
+<label>Schema<textarea id="rules" spellcheck="false"></textarea></label>
+<label>JSON response<textarea id="subject" spellcheck="false"></textarea></label>
+</section>
+<div class="actions"><button class="primary" id="validate">Validate</button></div>
+<p role="status" id="outcome"></p>
+</main>
+<script src="schema.js"></script>
 <script src="client.js"></script>
 <script src="compare.js"></script>
 <script src="dashboard.js"></script>
 <script src="ui.js"></script>
 <script src="requests.js"></script>
+<script src="schema-ui.js"></script>
 </body></html>
