@@ -4,7 +4,9 @@ function drawHistory() {
   const list = el("savedList");
   list.replaceChildren();
   el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
-  for (const entry of savedReports) {
+  const matches = archive.search(savedReports,el("findHistory").value);
+  if (savedReports.length) el("historyStatus").textContent = matches.length+" of "+savedReports.length+" saves";
+  for (const entry of matches) {
     const card = document.createElement("article");
     const title = document.createElement("strong");
     title.textContent = entry.name;
@@ -51,3 +53,4 @@ el("keepReport").onclick = async () => {
 
 el("refreshHistory").onclick = loadHistory;
 window.addEventListener("focus",loadHistory);
+el("findHistory").oninput = drawHistory;

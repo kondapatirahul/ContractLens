@@ -49,6 +49,12 @@ const archive = (() => {
     });
   }
 
-  return {snapshot, store, insert};
+  function search(records,query) {
+    const needle = query.toLowerCase().trim();
+    return records.filter(entry=>entry.name.toLowerCase().includes(needle) ||
+      entry.rows.some(row=>row.path.toLowerCase().includes(needle)));
+  }
+
+  return {snapshot, search, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
