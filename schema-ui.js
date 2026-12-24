@@ -34,3 +34,15 @@ el("validate").onclick = () => {
     el("outcome").textContent = error.message;
   }
 };
+
+el("sampleRule").onclick = () => {
+  if ((el("rules").value || el("subject").value) && !confirm("Replace both editors with the example?")) return;
+  clearValidation();
+  const order = {
+    type:"object", required:["id","total"],
+    properties:{id:{type:"integer"},total:{type:"number",minimum:0}}
+  };
+  el("rules").value = JSON.stringify({type:"array",items:order},null,2);
+  el("subject").value = JSON.stringify([{id:1,total:5},{id:"2",total:-1}],null,2);
+  el("validate").click();
+};
