@@ -79,6 +79,15 @@ const regression = (() => {
     });
   }
 
-  return {checkCase, plan, summary, offline, checkSuite, evaluate};
+  function assess(rule,result) {
+    const sample = {status:result.status,ms:result.ms};
+    if (rule.schema) {
+      try { sample.body = JSON.parse(result.text); }
+      catch { /* evaluate reports a missing JSON response */ }
+    }
+    return evaluate(rule,sample);
+  }
+
+  return {checkCase, assess, plan, summary, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
