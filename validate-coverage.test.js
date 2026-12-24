@@ -1,0 +1,82 @@
+﻿const test = require("node:test");
+const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+function runCli(...files) {
+  return spawnSync(process.execPath, ["validate.js", ...files], {
+    cwd: __dirname,
+    encoding: "utf8"
+  });
+}
+
+function tempFiles(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "contractlens-"));
+  for (const [name, content] of Object.entries(files)) {
+    fs.writeFileSync(path.join(dir, name), content);
+  }
+  return {
+    paths: Object.keys(files).map(name => path.join(dir, name)),
+    cleanup: () => fs.rmSync(dir, { recursive: true, force: true })
+  };
+}
+
+test("accepts BOM-prefixed schema and response files", () => {
+  const temp = tempFiles({
+    "schema.json": '\uFEFF{"type":"object"}',
+    "response.json": '\uFEFF{"name":"Contract"}'
+  });
+  try {
+    const result = runCli(...temp.paths);
+    assert.equal(result.status, 0);
+    assert.deepEqual(JSON.parse(result.stdout)[0].issues, []);
+  } finally {
+    temp.cleanup();
+  }
+});
+
+test("accepts multiple valid response files", () => {
+  const temp = tempFiles({
+    "schema.json": '{"type":"object","required":["name"]}',
+    "first.json": '{"name":"One"}',
+    "second.json": '{"name":"Two"}'
+  });
+  try {
+    const result = runCli(...temp.paths);
+    assert.equal(result.status, 0);
+    assert.equal(JSON.parse(result.stdout).length, 2);
+    assert.ok(JSON.parse(result.stdout).every(row => row.issues.length === 0));
+  } finally {
+    temp.cleanup();
+  }
+});
+
+test("reports malformed response JSON as an input error", () => {
+  const temp = tempFiles({
+    "schema.json": '{"type":"object"}',
+    "broken.json": '{"name":'
+  });
+  try {
+    const result = runCli(...temp.paths);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Invalid JSON in/);
+  } finally {
+    temp.cleanup();
+  }
+});
+
+test("rejects schemas containing unsupported keywords", () => {
+  const temp = tempFiles({
+    "schema.json": '{"type":"object","unknownRule":true}',
+    "response.json": '{}'
+  });
+  try {
+    const result = runCli(...temp.paths);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Invalid or unsupported rule/);
+  } finally {
+    temp.cleanup();
+  }
+});
