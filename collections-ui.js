@@ -161,3 +161,20 @@ shelf("exportShelf").onclick = () => {
     downloadJson("requests.json",library.bundle(rows));
   }
 };
+
+shelf("importShelf").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size>24000000) throw Error("File too large.");
+    const data = JSON.parse(await file.text());
+    library.merge(await workspace("templates"),data);
+    if (!confirm("Import "+data.requests.length+" requests? Review destinations before sending.")) return;
+    templates = await workspace("templates",old=>library.merge(old,data));
+    shelf("requestSearch").value = "";
+    shelf("groupFilter").value = "";
+    drawGroups();
+    shelf("shelfNotice").textContent = "Imported "+data.requests.length+" requests.";
+  } catch (error) { notifyShelf(error); }
+  finally { event.target.value = ""; }
+};
