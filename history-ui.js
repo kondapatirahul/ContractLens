@@ -6,6 +6,10 @@ function drawHistory() {
   el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
   const matches = archive.search(savedReports,el("findHistory").value,el("riskHistory").value);
   if (savedReports.length) el("historyStatus").textContent = matches.length+" of "+savedReports.length+" saves";
+  if (matches.length) {
+    const {changes,breaks} = archive.totals(matches);
+    el("historyStatus").textContent += " / "+changes+" changes / "+breaks+" potential breaks";
+  }
   for (const entry of matches) {
     const card = document.createElement("article");
     const title = document.createElement("strong");

@@ -60,6 +60,12 @@ const archive = (() => {
       entry.rows.some(row=>row.path.toLowerCase().includes(needle)));
   }
 
-  return {snapshot, search, store, insert};
+  function totals(entries) {
+    const changes = entries.reduce((n,e)=>n+e.rows.length,0);
+    const breaks = entries.reduce((n,e)=>n+e.breaks,0);
+    return {changes,breaks};
+  }
+
+  return {snapshot, totals, search, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
