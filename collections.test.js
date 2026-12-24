@@ -54,3 +54,39 @@ test("conflicts do not change existing templates",()=>{
   assert.equal(rows.length,1);
   assert.throws(()=>lib.merge(rows,{format:"unknown",requests:[]}));
 });
+
+test("template enforces name, URL and body boundaries",()=>{
+  assert.equal(lib.template({...sample,name:"x".repeat(60)}).name.length,60);
+  assert.throws(()=>lib.template({...sample,name:"x".repeat(61)}),/60 characters/);
+  assert.throws(()=>lib.template({...sample,url:" "}),/endpoint/);
+  assert.throws(()=>lib.template({...sample,method:"POST",body:"x".repeat(32001)}),/32000/);
+});
+
+test("environment rejects unsafe base URL components",()=>{
+  for(const base of [
+    "ftp://example.test",
+    "https://user:pass@example.test",
+    "https://example.test/api?x=1",
+    "https://example.test/api#part"
+  ]){
+    assert.throws(()=>lib.environment("Dev",base,""));
+  }
+});
+
+test("variable resolution blocks traversal and malformed delimiters",()=>{
+  for(const value of [".",".."]){
+    const env=lib.environment("Dev",sample.url,"id="+value);
+    assert.throws(()=>lib.resolve("{{base}}/{{id}}",env),/Invalid path variable/);
+  }
+  assert.throws(()=>lib.resolve("{{base}}/{{unknown",envForTest()),/Invalid variable/);
+});
+
+function envForTest(){
+  return lib.environment("Dev",sample.url,"id=123");
+}
+
+test("bundle import rejects empty and oversized request lists",()=>{
+  assert.throws(()=>lib.merge([],{format:"contractlens-requests-v1",requests:[]}),/Invalid request bundle/);
+  const requests=Array.from({length:101},(_,i)=>({...sample,name:"Request "+i}));
+  assert.throws(()=>lib.merge([],{format:"contractlens-requests-v1",requests}),/Invalid request bundle/);
+});
