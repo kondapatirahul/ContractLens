@@ -61,6 +61,34 @@ const reportPdf = (() => {
     text(710,22,"Page "+number+" of "+count,9,"F2");
     return stream;
   }
-  return {layout,render};
+  function build(doc) {
+    const pages=layout(doc);
+    const objects=[
+      "<< /Type /Catalog /Pages 2 0 R >>","",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"
+    ];
+    const kids=[];
+    pages.forEach((page,i)=>{
+      const content=render(doc.title,page,i+1,pages.length);
+      const id=objects.length+1;
+      kids.push(id+" 0 R");
+      objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(id+1)+" 0 R >>");
+      objects.push("<< /Length "+content.length+" >>\nstream\n"+content+"endstream");
+    });
+    objects[1]="<< /Type /Pages /Count "+kids.length+" /Kids ["+kids.join(" ")+"] >>";
+    let out="%PDF-1.4\n";
+    const offsets=[];
+    objects.forEach((object,i)=>{
+      offsets.push(out.length);
+      out+=(i+1)+" 0 obj\n"+object+"\nendobj\n";
+    });
+    const start=out.length;
+    out+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+    for(const offset of offsets) out+=String(offset).padStart(10,"0")+" 00000 n \n";
+    out+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n";
+    return new Blob([out],{type:"application/pdf"});
+  }
+  return {layout,render,build};
 })();
 if (typeof module !== "undefined") module.exports = reportPdf;
