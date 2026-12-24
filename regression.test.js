@@ -73,3 +73,46 @@ test("stop cancels the current job and skips remaining work",async()=>{
   assert.deepEqual(await run.promise,{results:[],stopped:true,planned:2});
   assert.equal(calls,1);
 });
+
+test("offline fixtures reject unsupported fields",()=>{
+  assert.throws(
+    ()=>engine.offline([{...rule,fixture:{status:200,ms:10,body:[1],url:"https://example.test"}}]),
+    /Unknown fixture field/
+  );
+});
+
+test("empty results produce a zero summary",()=>{
+  assert.deepEqual(engine.summary([]),{
+    total:0,passed:0,failed:0,elapsedMs:0
+  });
+});
+
+test("invalid JSON produces a safe schema failure",()=>{
+  const result=engine.assess(rule,{
+    status:200,ms:10,text:'{"invalid":'
+  });
+  assert.deepEqual(result.failures,["Expected a JSON response"]);
+  assert.ok(!JSON.stringify(result).includes("invalid"));
+});
+
+test("batch reports progress in execution order",async()=>{
+  const plan=[
+    {rule,url:request.url},
+    {rule:{...rule,name:"Customers"},url:"https://example.test/customers"}
+  ];
+  const progress=[];
+  const run=engine.batch(plan,({url})=>({
+    promise:Promise.resolve({
+      status:200,ms:10,text:"[1]"
+    })
+  }),(index,total,name)=>{
+    progress.push({index,total,name});
+  });
+  const outcome=await run.promise;
+  assert.deepEqual(progress,[
+    {index:0,total:2,name:"Orders"},
+    {index:1,total:2,name:"Customers"}
+  ]);
+  assert.deepEqual(outcome.results.map(row=>row.name),["Orders","Customers"]);
+  assert.equal(outcome.stopped,false);
+});
