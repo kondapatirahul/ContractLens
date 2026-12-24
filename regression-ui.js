@@ -7,16 +7,38 @@ function readSuite() {
 function suiteMessage(message) {
   el("suiteNote").textContent = message;
 }
+function clearRun() {
+  el("suiteResults").replaceChildren();
+  suiteMessage("");
+}
+el("suiteInput").oninput = clearRun;
 function reviewSuite(results) {
+  clearRun();
+  for (const row of results) {
+    const item = document.createElement("article");
+    const title = document.createElement("strong");
+    title.className = row.failures.length ? "failure" : "success";
+    title.textContent = (row.failures.length ? "FAIL" : "PASS")+" / "+row.name+" / "+(row.status ?? "No response")+" / "+row.ms+" ms";
+    item.append(title);
+    for (const reason of row.failures.slice(0,50)) {
+      const line = document.createElement("div");
+      line.textContent = reason;
+      item.append(line);
+    }
+    if (row.failures.length>50) item.append("Showing the first 50 failures.");
+    el("suiteResults").append(item);
+  }
   const totals = regression.summary(results);
   suiteMessage(totals.passed+" passed / "+totals.failed+" failed / "+totals.elapsedMs+" ms combined");
 }
 el("runOffline").onclick = () => {
+  clearRun();
   try { reviewSuite(regression.offline(readSuite())); }
   catch (error) { suiteMessage(error.message); }
 };
 el("exampleSuite").onclick = () => {
   if (el("suiteInput").value && !confirm("Replace the current suite?")) return;
+  clearRun();
   const example = [{"name": "Orders", "status": 200, "maxMs": 500, "schema": {"type": "array", "items": {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}}}}, "fixture": {"status": 200, "ms": 82, "body": [{"id": 1}]}}, {"name": "Missing order", "status": 404, "schema": {"required": ["error"], "type": "object"}, "fixture": {"status": 404, "ms": 38, "body": {"error": "Missing"}}}];
   el("suiteInput").value = JSON.stringify(example,null,2);
   suiteMessage("Example loaded.");
