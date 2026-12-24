@@ -9,6 +9,15 @@ const metrics = (() => {
       measured:times.length, p50:rank(0.5), p95:rank(0.95), maximum:rank(1)
     };
   }
-  return {measure};
+  function statuses(rows) {
+    const groups = new Map();
+    for (const row of rows) {
+      const key = row.status === null ? "No response" : String(row.status);
+      groups.set(key,(groups.get(key)||0)+1);
+    }
+    return [...groups].sort(([a],[b])=>a.localeCompare(b));
+  }
+
+  return {measure, statuses};
 })();
 if (typeof module !== "undefined") module.exports = metrics;
