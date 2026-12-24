@@ -43,3 +43,37 @@ test("sample drafts handle mixed arrays and special property names",()=>{
   assert.deepEqual(schema.properties["__proto__"],{type:"array"});
   assert.equal(schema.properties.nested.items.properties.n.type,"number");
 });
+
+test("rejects invalid schema types and non-string descriptions",()=>{
+  for (const rule of [
+    {type:"function"},
+    {title:1},
+    {description:null}
+  ]) assert.throws(()=>check(rule));
+});
+
+test("rejects invalid numeric and size constraints",()=>{
+  for (const rule of [
+    {minimum:Infinity},
+    {maximum:NaN},
+    {maxItems:1.5},
+    {minLength:-1}
+  ]) assert.throws(()=>check(rule));
+});
+
+test("reports nested missing properties with escaped paths",()=>{
+  const issues = validate({
+    properties:{"user/name":{required:["first~name"]}}
+  },{"user/name":{}});
+  assert.equal(issues[0].path,"/user~1name/first~0name");
+  assert.equal(issues[0].keyword,"required");
+});
+
+test("validates nested array items and additional properties",()=>{
+  const issues = validate({
+    type:"object",
+    properties:{items:{type:"array",items:{type:"integer"}}},
+    additionalProperties:false
+  },{items:[1,"bad"],extra:true});
+  assert.deepEqual(issues.map(x=>x.keyword),["type","additionalProperties"]);
+});
