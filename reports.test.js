@@ -62,3 +62,64 @@ test("performance filters and missing measurements survive export",()=>{
 test("oversized cells fail visibly",()=>{
   assert.throws(()=>workbook.sheet({columns:["Name"],rows:[["x".repeat(32768)]]}),/32767/);
 });
+
+test("empty comparisons produce zero counts and an empty changes section",()=>{
+  const doc=reports.comparison([]);
+  assert.deepEqual(doc.sections[0].rows,[
+    ["Changes",0],
+    ["Potential breaks",0]
+  ]);
+  assert.deepEqual(doc.sections[1].rows,[]);
+});
+
+test("validation report preserves root-level and nested violations",()=>{
+  const doc=reports.validation([
+    {path:"",keyword:"type",message:"Expected object"},
+    {path:"/items/0/name",keyword:"required",message:"Missing name"}
+  ]);
+  assert.deepEqual(doc.sections[1].rows,[
+    ["(root)","type","Expected object"],
+    ["/items/0/name","required","Missing name"]
+  ]);
+  assert.equal(doc.sections[0].rows[0][1],"Failed");
+});
+
+test("completed regression report counts passed and failed cases",()=>{
+  const doc=reports.regression({
+    mode:"offline",
+    results:[
+      {name:"Valid",status:200,ms:12,failures:[]},
+      {name:"Invalid",status:500,ms:20,failures:["Expected HTTP 200"]}
+    ]
+  });
+  assert.deepEqual(doc.sections[0].rows,[
+    ["Mode","offline"],
+    ["Run","Complete"],
+    ["Planned",2],
+    ["Completed",2],
+    ["Passed",1],
+    ["Failed",1]
+  ]);
+  assert.deepEqual(doc.sections[1].rows[1],["Invalid","Failed",500,20]);
+});
+
+test("performance report preserves status and run metadata",()=>{
+  const doc=reports.performance({
+    source:"history",
+    thresholdMs:250,
+    includesPartial:false,
+    summary:{total:2,failed:0,missing:0,passRate:100,p50:20,p95:40,maximum:40},
+    cases:[{name:"Orders",total:2,failed:0,p95:40,verdict:"Within budget"}],
+    statuses:[[200,2]],
+    runs:[{recordedAt:"2026-12-24T10:00:00Z",imported:true,partial:false,total:2,p95:40}]
+  });
+  assert.deepEqual(doc.sections[1].rows,[
+    ["Orders",2,0,40,"Within budget"]
+  ]);
+  assert.deepEqual(doc.sections[2].rows,[[200,2]]);
+  assert.deepEqual(doc.sections[3].rows,[
+    ["2026-12-24T10:00:00Z","Import","No",2,40]
+  ]);
+});
+
+
