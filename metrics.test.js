@@ -22,3 +22,24 @@ test("expected HTTP errors can pass",()=>{
   assert.equal(metrics.measure(rows).failed,1);
   assert.deepEqual(metrics.statuses(rows),[["404",2],["No response",1]]);
 });
+
+const report={mode:"live",results:[{...row(3),failures:["private"],body:"raw"}]};
+test("capture excludes payloads and failure details",()=>{
+  const run=metrics.capture(report,1);
+  assert.equal(run.rows[0].failed,true);
+  assert.ok(!JSON.stringify(run).includes("private"));
+  assert.ok(!Object.hasOwn(run.rows[0],"body"));
+});
+test("selection separates modes and stopped runs",()=>{
+  const a=metrics.capture(report);
+  const runs=[a,{...a,partial:true},{...a,mode:"offline"}];
+  assert.equal(metrics.select(runs,"live").length,1);
+  assert.equal(metrics.select(runs,"live",true,"order").length,2);
+  assert.equal(metrics.select(runs,"offline",true,"unknown").length,0);
+});
+test("retention keeps the latest hundred",()=>{
+  let runs=[];
+  for(let i=0;i<101;i++) runs=metrics.remember(runs,{at:i});
+  assert.equal(runs.length,100);
+  assert.equal(runs[0].at,1);
+});
