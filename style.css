@@ -119,3 +119,5 @@ summary{cursor:pointer;font-weight:650}
   #runTrend>div{grid-template-columns:2fr 1fr;gap:6px}
   #runTrend span{grid-column:1/-1}
 }
+#caseStats td:first-child{overflow-wrap:anywhere}
+#caseStats td:nth-child(2){font-family:inherit}

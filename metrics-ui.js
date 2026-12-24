@@ -15,6 +15,14 @@ function drawMetrics() {
   el("metricNote").textContent = rows.length
     ? source+" / "+runs.length+" runs / "+stats.total+" checks / "+stats.measured+" timings"
     : "No matching samples. Run a suite or change the filters.";
+  const breakdown = el("caseStats");
+  breakdown.replaceChildren();
+  for (const item of metrics.cases(rows)) {
+    const row = breakdown.insertRow();
+    for (const value of [item.name,item.total,item.failed,item.measured,latency(item.p95)]) {
+      row.insertCell().textContent = value;
+    }
+  }
   const trend = el("runTrend");
   trend.replaceChildren();
   const points = runs.map(run=>({...run,p95:metrics.measure(run.rows).p95})).reverse();
