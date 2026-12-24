@@ -59,6 +59,14 @@ const regression = (() => {
     });
   }
 
-  return {checkCase, offline, checkSuite, evaluate};
+  function summary(results) {
+    const failed = results.filter(row=>row.failures.length).length;
+    return {
+      total:results.length,passed:results.length-failed,failed,
+      elapsedMs:results.reduce((sum,row)=>sum+row.ms,0)
+    };
+  }
+
+  return {checkCase, summary, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
