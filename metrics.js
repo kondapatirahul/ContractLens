@@ -42,6 +42,16 @@ const metrics = (() => {
     return [...runs,entry].slice(-100);
   }
 
-  return {measure, remember, select, capture, statuses};
+  function cases(rows) {
+    const grouped = new Map();
+    for (const row of rows) {
+      if (!grouped.has(row.name)) grouped.set(row.name,[]);
+      grouped.get(row.name).push(row);
+    }
+    return [...grouped].map(([name,items])=>({name,...measure(items)}))
+      .sort((a,b)=>(b.p95 ?? -1)-(a.p95 ?? -1) || a.name.localeCompare(b.name));
+  }
+
+  return {measure, cases, remember, select, capture, statuses};
 })();
 if (typeof module !== "undefined") module.exports = metrics;
