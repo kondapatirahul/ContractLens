@@ -24,3 +24,17 @@ test("unavailable storage fails explicitly",async()=>{
 test("oversize reports are rejected",()=>{
   assert.throws(()=>archive.snapshot("",[{...sample,path:"x".repeat(200001)}],"a"),/large/);
 });
+
+const reports = [archive.snapshot("Cart",[sample],"a"),archive.snapshot("Orders",[],"b"),
+  archive.snapshot("Delivery",[{...sample,status:"Added"}],"c")];
+test("search filters combine without modifying source",()=>{
+  assert.equal(archive.search(reports," ID ","breaks")[0].name,"Cart");
+  assert.equal(archive.search(reports,"ord","clean").length,1);
+  assert.equal(archive.search(reports,"","changed")[0].name,"Delivery");
+  assert.equal(archive.search(reports,"xyz").length,0);
+  assert.equal(reports.length,3);
+});
+test("totals reflect visible reports",()=>{
+  assert.deepEqual(archive.totals(reports),{changes:2,breaks:1});
+  assert.deepEqual(archive.totals([]),{changes:0,breaks:0});
+});
