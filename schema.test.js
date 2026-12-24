@@ -17,3 +17,20 @@ test("checks unused rules before reading data",()=>{
 test("distinguishes arrays and null from objects",()=>{
   for (const data of [null,[]]) assert.equal(validate({type:"object"},data).length,1);
 });
+
+test("inclusive numeric endpoints",()=>{
+  const r={minimum:0,maximum:5};
+  for (const x of [0,5]) assert.deepEqual(validate(r,x),[]);
+  for (const x of [-1,6]) assert.equal(validate(r,x).length,1);
+});
+test("counts code points and array entries",()=>{
+  assert.deepEqual(validate({maxLength:1},String.fromCodePoint(128512)),[]);
+  assert.equal(validate({minItems:1},[])[0].keyword,"minItems");
+  assert.throws(()=>check({minLength:-1}));
+});
+test("object order does not affect choices",()=>{
+  const x={a:1,b:2}, y={b:2,a:1};
+  assert.deepEqual(validate({enum:[x]},y),[]);
+  assert.throws(()=>check({enum:[x,y]}));
+  assert.equal(validate({const:null},false).length,1);
+});

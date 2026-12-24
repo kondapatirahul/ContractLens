@@ -2,7 +2,13 @@ const contracts = (() => {
   const types = ["null","object","array","boolean","string","number","integer"];
   const kind = x => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
   const pointer = (path,key) => path+"/"+String(key).replaceAll("~","~0").replaceAll("/","~1");
-  const keywords = ["items","properties","required","additionalProperties","type","title","description"];
+  const keywords = ["enum","const","minItems","maxItems","minLength","maxLength","minimum","maximum","items","properties","required","additionalProperties","type","title","description"];
+
+  function canonical(value) {
+    if (Array.isArray(value)) return "["+value.map(canonical).join(",")+"]";
+    if (kind(value) !== "object") return JSON.stringify(value);
+    return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+canonical(value[k])).join(",")+"}";
+  }
 
   function check(rule, path = "") {
     const fail = key => { throw Error("Invalid or unsupported rule at "+pointer(path,key)); };
@@ -22,6 +28,14 @@ const contracts = (() => {
     }
     if ("additionalProperties" in rule && typeof rule.additionalProperties !== "boolean") fail("additionalProperties");
     if ("items" in rule) check(rule.items,path+"/items");
+    for (const key of ["minimum","maximum"]) {
+      if (key in rule && !Number.isFinite(rule[key])) fail(key);
+    }
+    for (const key of ["minItems","maxItems","minLength","maxLength"]) {
+      if (key in rule && (!Number.isSafeInteger(rule[key]) || rule[key]<0)) fail(key);
+    }
+    if ("enum" in rule && (!Array.isArray(rule.enum) || !rule.enum.length ||
+        new Set(rule.enum.map(canonical)).size !== rule.enum.length)) fail("enum");
   }
 
   function validate(schema, value) {
@@ -46,6 +60,19 @@ const contracts = (() => {
       if (Array.isArray(data) && rule.items) {
         data.forEach((item,i)=>visit(rule.items,item,pointer(path,i)));
       }
+      if (typeof data === "number") {
+        if (data < rule.minimum) issue("minimum","Minimum is "+rule.minimum);
+        if (data > rule.maximum) issue("maximum","Maximum is "+rule.maximum);
+      }
+      if (Array.isArray(data) || typeof data === "string") {
+        const suffix = Array.isArray(data) ? "Items" : "Length";
+        const n = Array.isArray(data) ? data.length : Array.from(data).length;
+        const low = "min"+suffix, high = "max"+suffix;
+        if (n < rule[low]) issue(low,"Minimum size is "+rule[low]);
+        if (n > rule[high]) issue(high,"Maximum size is "+rule[high]);
+      }
+      if ("const" in rule && canonical(data) !== canonical(rule.const)) issue("const","Unexpected value");
+      if (rule.enum && !rule.enum.some(x=>canonical(x) === canonical(data))) issue("enum","Value outside allowed choices");
     }
     visit(schema,value,"");
     return issues;
