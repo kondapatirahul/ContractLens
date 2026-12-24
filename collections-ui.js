@@ -153,3 +153,11 @@ shelf("deleteEnv").onclick = async () => {
     shelf("envNote").textContent = "Deleted "+name;
   } catch (error) { shelf("envNote").textContent = error.message; }
 };
+
+shelf("exportShelf").onclick = () => {
+  const rows = library.search(templates,shelf("groupFilter").value,"");
+  if (!rows.length) return notifyShelf(Error("Select a nonempty collection."));
+  if (confirm("Export "+rows.length+" templates including URLs and JSON bodies? Check for private data first.")) {
+    downloadJson("requests.json",library.bundle(rows));
+  }
+};

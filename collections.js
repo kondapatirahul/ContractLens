@@ -82,6 +82,10 @@ const library = (() => {
     return [item,...other];
   }
 
-  return {template, savePreset, preset, resolve, environment, search, remove, key, put};
+  function bundle(rows) {
+    return {format:"contractlens-requests-v1",requests:rows.map(template)};
+  }
+
+  return {template, bundle, savePreset, preset, resolve, environment, search, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;
