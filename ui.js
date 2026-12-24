@@ -88,3 +88,13 @@ el("clear").onclick = () => {
 el("a").oninput = el("b").oninput = () => reset("Ready to compare");
 el("run").onclick = run;
 reset("Paste two responses to begin");
+
+el("promote").onclick = () => {
+  const next = el("b").value;
+  try { JSON.parse(next); }
+  catch { return reset("A valid new response is required."); }
+  if (el("a").value && !confirm("Replace the baseline and clear the new response?")) return;
+  el("a").value = next;
+  el("b").value = "";
+  reset("Baseline updated. Load another response.");
+};
