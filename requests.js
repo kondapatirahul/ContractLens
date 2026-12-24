@@ -60,3 +60,20 @@ composer.onsubmit = async event => {
     el("send").disabled = false;
   }
 };
+
+function transfer(id) {
+  try {
+    const text = client.comparisonText(lastReply);
+    const target = el(id);
+    if (target.value && target.value !== text && !confirm("Replace the existing "+(id === "a" ? "baseline" : "new response")+"?")) return;
+    target.value = text;
+    reset("Paste the other response or open Requests to fetch it.");
+    location.hash = "dashboard";
+    route();
+    if (el("a").value.trim() && el("b").value.trim()) run();
+  } catch (error) {
+    el("notice").textContent = error.message;
+  }
+}
+el("baseline").onclick = () => transfer("a");
+el("candidate").onclick = () => transfer("b");
