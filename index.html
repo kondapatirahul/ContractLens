@@ -83,6 +83,10 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 </section>
 <div class="actions"><button class="primary" id="validate">Validate</button></div>
 <p role="status" id="outcome"></p>
+<article id="findings" hidden>
+<table><thead><tr><th>JSON pointer</th><th>Rule</th><th>Problem</th></tr></thead>
+<tbody id="violations"></tbody></table>
+<button id="more">Show more</button></article>
 </main>
 <script src="schema.js"></script>
 <script src="client.js"></script>
