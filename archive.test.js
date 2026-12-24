@@ -88,3 +88,69 @@ test("database updates wait for transaction completion",async()=>{
   assert.deepEqual(stored,rows);
   assert.equal(closed,true);
 });
+
+test("snapshot accepts the 80-character label limit",()=>{
+  const snap=archive.snapshot("x".repeat(80),[],"limit",456);
+  assert.equal(snap.name.length,80);
+  assert.equal(snap.now,456);
+  assert.throws(()=>archive.snapshot("x".repeat(81),[],"too-long"),/80 characters/);
+});
+
+test("snapshot counts only removed and type-changed findings as breaks",()=>{
+  const snap=archive.snapshot("Mixed",[
+    {...sample,status:"Removed"},
+    {...sample,status:"Type changed"},
+    {...sample,status:"Added"},
+    {...sample,status:"Description changed"}
+  ],"mixed");
+  assert.equal(snap.rows.length,4);
+  assert.equal(snap.breaks,2);
+});
+
+test("replacing an existing ID moves the updated entry to the front",()=>{
+  const records=[{id:"a",name:"Old"},{id:"b",name:"Second"}];
+  const updated=archive.insert(records,{id:"a",name:"Updated"});
+  assert.deepEqual(updated,[
+    {id:"a",name:"Updated"},
+    {id:"b",name:"Second"}
+  ]);
+  assert.equal(records[0].name,"Old");
+});
+
+
+test("read-only storage returns saved entries without writing",async()=>{
+  let writes=0;
+  const factory={
+    open(){
+      const request={};
+      queueMicrotask(()=>{
+        request.result={
+          close(){},
+          transaction(name,mode){
+            assert.equal(name,"reports");
+            assert.equal(mode,"readonly");
+            const tx={
+              objectStore:()=>({
+                get(){
+                  const read={result:reports};
+                  queueMicrotask(()=>{
+                    read.onsuccess();
+                    tx.oncomplete();
+                  });
+                  return read;
+                },
+                put(){writes++;}
+              })
+            };
+            return tx;
+          }
+        };
+        request.onsuccess();
+      });
+      return request;
+    }
+  };
+  const result=await archive.store(null,factory);
+  assert.deepEqual(result,reports);
+  assert.equal(writes,0);
+});
