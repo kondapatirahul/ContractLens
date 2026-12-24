@@ -1,6 +1,18 @@
 const composer = el("composer");
 
+let lastReply;
+function display(mode) {
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed",String(button.dataset.view === mode));
+  }
+  el("payload").textContent = client.inspect(lastReply,mode);
+}
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.onclick = () => display(button.dataset.view);
+}
+
 function invalidate() {
+  lastReply = null;
   el("reply").hidden = true;
   el("payload").textContent = "";
   el("notice").textContent = "";
@@ -33,9 +45,10 @@ composer.onsubmit = async event => {
     el("cancel").disabled = false;
     const result = await pending.promise;
     el("notice").textContent = "";
-    el("status").textContent = "HTTP "+result.status+" / "+result.ms+" ms";
+    el("status").textContent = "HTTP "+result.status+" / "+result.ms+" ms / "+result.bytes+" UTF-8 bytes";
     el("status").className = result.ok ? "success" : "failure";
-    el("payload").textContent = result.text || "(empty response)";
+    lastReply = result;
+    display("pretty");
     el("reply").hidden = false;
   } catch (error) {
     el("notice").textContent = error instanceof TypeError

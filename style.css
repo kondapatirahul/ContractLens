@@ -54,3 +54,5 @@ button:disabled{opacity:.55;cursor:default}
 #method{font:inherit;border:1px solid #d6deea;border-radius:9px;padding:10px;background:white}
 #headers{height:110px}
 summary{cursor:pointer;font-weight:650}
+.views{margin-top:18px;gap:8px}
+.views button[aria-pressed=true]{background:#5144ce;color:white}
