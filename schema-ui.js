@@ -91,3 +91,8 @@ for (const [button,id] of [["fromBase","a"],["fromNew","b"]]) {
     importSubject(el(id).value);
   };
 }
+
+el("checkLive").onclick = () => {
+  try { importSubject(client.comparisonText(lastReply)); }
+  catch (error) { el("notice").textContent = error.message; }
+};
