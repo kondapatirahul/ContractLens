@@ -16,6 +16,9 @@ function sessions(clock=Date.now) {
       prune();
       return active.get(token)?.user;
     },
+    revokeUser(id) {
+      for (const [key,row] of active) if (row.user.id === id) active.delete(key);
+    },
     revoke(token) { active.delete(token); }
   };
 }
