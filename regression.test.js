@@ -1,0 +1,23 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const engine = require("./regression");
+const rule = {name:"Orders",status:200,maxMs:50,schema:{type:"array",items:{type:"integer"}}};
+const ok = {status:200,ms:50,body:[1,2]};
+test("threshold is inclusive",()=>assert.deepEqual(engine.evaluate(rule,ok).failures,[]));
+test("collects all failures including later items",()=>{
+  const result = engine.evaluate(rule,{status:500,ms:51,body:[1,"private"]});
+  assert.equal(result.failures.length,3);
+  assert.match(result.failures[2],/\/1/);
+  assert.ok(!JSON.stringify(result).includes("private"));
+});
+test("rejects typos, duplicate names and bad expectations",()=>{
+  for(const input of [[],[rule,{...rule,name:"ORDERS"}],[{...rule,maxMS:1}],
+    [{...rule,status:999}],[{...rule,maxMs:-1}],[{...rule,schema:{unknown:true}}]]) {
+    assert.throws(()=>engine.checkSuite(input));
+  }
+});
+test("null is JSON and missing body is not",()=>{
+  const item={...rule,schema:{type:"null"}};
+  assert.equal(engine.evaluate(item,{...ok,body:null}).failures.length,0);
+  assert.equal(engine.evaluate(item,{status:200,ms:1}).failures.length,1);
+});
