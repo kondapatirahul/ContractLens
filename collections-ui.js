@@ -84,8 +84,26 @@ function openTemplate(row) {
   el("method").value = row.method;
   el("method").onchange();
   el("endpoint").value = row.url;
+  shelf("previewText").textContent = "";
   el("body").value = row.body;
   el("headers").value = "";
   invalidate();
   el("endpoint").focus();
 }
+
+function resolvedEndpoint() {
+  const raw = el("endpoint").value.trim();
+  if (!raw.includes("{{") && !raw.includes("}}")) return client.endpoint(raw);
+  const env = library.environment("Current",shelf("envBase").value,shelf("envValues").value);
+  return client.endpoint(library.resolve(raw,env));
+}
+function changedEnvironment() {
+  composer.oninput();
+  shelf("previewText").textContent = "";
+}
+shelf("envBase").oninput = shelf("envValues").oninput = changedEnvironment;
+el("endpoint").addEventListener("input",()=>{ shelf("previewText").textContent = ""; });
+shelf("previewUrl").onclick = () => {
+  try { shelf("previewText").textContent = resolvedEndpoint(); }
+  catch (error) { shelf("previewText").textContent = error.message; }
+};

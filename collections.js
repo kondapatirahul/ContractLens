@@ -35,6 +35,42 @@ const library = (() => {
       [row.name,row.method,row.url].some(value=>value.toLowerCase().includes(needle)));
   }
 
-  return {template, search, remove, key, put};
+  function environment(name,base,raw) {
+    let url;
+    try { url = new URL(base); } catch { throw Error("Enter an absolute base URL."); }
+    if (!["http:","https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+      throw Error("Use an HTTP base URL without credentials, query or fragment.");
+    }
+    if (raw.length>8000) throw Error("Variable list is too long.");
+    const values = Object.create(null);
+    for (const line of raw.split("\n")) {
+      if (!line.trim()) continue;
+      const index = line.indexOf("=");
+      const key = line.slice(0,index).trim();
+      if (index<1 || !/^[A-Za-z][A-Za-z0-9_]*$/.test(key) || key==="base" || Object.hasOwn(values,key)) {
+        throw Error("Provide unique variable names. base is reserved.");
+      }
+      values[key] = line.slice(index+1).trim();
+    }
+    return {name:label(name),base:url.href.replace(/\/$/,""),values};
+  }
+
+  function resolve(raw,env) {
+    if (!raw.includes("{{") && !raw.includes("}}")) return raw;
+    if (!env) throw Error("Select an environment first.");
+    if (!raw.startsWith("{{base}}/")) throw Error("Start variable URLs with {{base}}/.");
+    const suffix = raw.slice(8).replace(/\{\{([A-Za-z][A-Za-z0-9_]*)\}\}/g,(_,name)=>{
+      if (!Object.hasOwn(env.values,name)) throw Error("Missing variable: "+name);
+      const value = env.values[name];
+      if (value==="." || value==="..") throw Error("Invalid path variable.");
+      return encodeURIComponent(value);
+    });
+    if (suffix.includes("{{") || suffix.includes("}}")) throw Error("Invalid variable syntax.");
+    const target = new URL(env.base+suffix);
+    if (target.origin !== new URL(env.base).origin) throw Error("Unexpected request origin.");
+    return target.href;
+  }
+
+  return {template, resolve, environment, search, remove, key, put};
 })();
 if (typeof module !== "undefined") module.exports = library;

@@ -91,3 +91,5 @@ summary{cursor:pointer;font-weight:650}
 .shelf hr{margin:16px 0;border:0;border-top:1px solid #dce2ee}
 #savedRequests{max-height:280px;overflow:auto;margin-top:12px}
 #savedRequests .bar{border-top:1px solid #edf0f6;padding:10px 0;overflow-wrap:anywhere}
+#envValues{height:110px}
+#previewText{overflow-wrap:anywhere}
