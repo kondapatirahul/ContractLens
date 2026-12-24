@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#history">History</a></nav></header>
+<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#history">History</a><a href="#account" id="who">Account</a></nav></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
@@ -108,6 +108,19 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <article id="historyDelta" hidden></article>
 <section id="savedList"></section>
 </main>
+<main id="account" hidden>
+<small>LOCAL ACCOUNTS</small>
+<h1>Account</h1>
+<p>Account changes reload this page and clear unsaved work. Guest history stays separate. Profiles share browser storage on this device.</p>
+<p id="accountStatus" role="status"></p>
+<form id="access" hidden>
+<label>Username<input id="loginName" required pattern="[a-zA-Z0-9_\-]{3,32}" autocomplete="username"></label>
+<label>Password<input id="loginPassword" type="password" required minlength="15" maxlength="256" autocomplete="current-password"></label>
+<p>Use 3-32 letters, numbers, underscores or hyphens for your name and 15-256 characters for your password.</p>
+<div class="actions"><button class="primary">Sign in</button><button id="register">Create account</button></div>
+</form>
+<button id="logout" hidden>Sign out</button>
+</main>
 <script src="archive.js"></script>
 <script src="schema.js"></script>
 <script src="client.js"></script>
@@ -116,5 +129,6 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="ui.js"></script>
 <script src="requests.js"></script>
 <script src="schema-ui.js"></script>
+<script src="account-ui.js"></script>
 <script src="history-ui.js"></script>
 </body></html>
