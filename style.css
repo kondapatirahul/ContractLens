@@ -121,3 +121,8 @@ summary{cursor:pointer;font-weight:650}
 }
 #caseStats td:first-child{overflow-wrap:anywhere}
 #caseStats td:nth-child(2){font-family:inherit}
+
+.reportButtons{display:inline-flex;gap:6px;flex-wrap:wrap}
+.reportButtons button{color:#4432b4;background:#f2f0ff;border-color:#d8d4fc}
+.reportButtons button:disabled{opacity:.48}
+.reportButtons button:focus-visible{outline:3px solid #5144ce;outline-offset:3px}
