@@ -66,3 +66,50 @@ test("aggregate latency uses individual responses instead of run averages",()=>{
   const runs=[metrics.capture(report),metrics.capture({...report,results:Array.from({length:20},()=>({...row(1),failures:[]}))})];
   assert.equal(metrics.measure(runs.flatMap(run=>run.rows)).p95,1);
 });
+
+test("capture enforces result count and validates individual fields",()=>{
+  const valid={...row(1),failures:[]};
+  assert.equal(metrics.capture({...report,results:Array(50).fill(valid)}).rows.length,50);
+  assert.throws(()=>metrics.capture({...report,results:Array(51).fill(valid)}));
+  for(const invalid of [
+    {...valid,name:" "},
+    {...valid,name:"x".repeat(61)},
+    {...valid,status:99},
+    {...valid,ms:Infinity},
+    {...valid,failures:null}
+  ]) {
+    assert.throws(()=>metrics.capture({...report,results:[invalid]}));
+  }
+});
+
+
+test("status groups are counted and sorted consistently",()=>{
+  const rows=[row(1,404),row(2,200),row(3,404),row(0,null)];
+  assert.deepEqual(metrics.statuses(rows),[
+    ["200",1],["404",2],["No response",1]
+  ]);
+  assert.deepEqual(metrics.statuses([]),[]);
+});
+
+test("remember leaves the original run history unchanged",()=>{
+  const original=[{at:1},{at:2}];
+  const updated=metrics.remember(original,{at:3});
+  assert.equal(original.length,2);
+  assert.equal(updated.length,3);
+  assert.equal(updated[2].at,3);
+});
+test("selection trims search terms and ignores letter case",()=>{
+  const runs=[{
+    mode:"live",
+    partial:false,
+    rows:[
+      {name:"Orders",status:200,ms:1,failed:false},
+      {name:"Customers",status:200,ms:2,failed:false}
+    ]
+  }];
+  const selected=metrics.select(runs,"live",false,"  orderS  ");
+  assert.equal(selected.length,1);
+  assert.equal(selected[0].rows.length,1);
+  assert.equal(selected[0].rows[0].name,"Orders");
+  assert.equal(runs[0].rows.length,2);
+});
