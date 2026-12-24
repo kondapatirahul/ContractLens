@@ -30,6 +30,23 @@ const reports = (() => {
     ]);
   }
 
-  return {comparison, regression,validation};
+  function performance(data) {
+    const a = data.summary;
+    return create("Performance analysis",[
+      ["Source",data.source],["Case filter",data.caseFilter || "All"],
+      ["Include partial runs",data.includesPartial ? "Yes" : "No"],["Budget (ms)",data.thresholdMs],
+      ["Checks",a.total],["Failed",a.failed],["No response",a.missing],
+      ["Pass rate (%)",a.passRate===null ? null : Number(a.passRate.toFixed(2))],
+      ["P50 (ms)",a.p50],["P95 (ms)",a.p95],["Maximum (ms)",a.maximum]
+    ],[
+      {name:"Cases",columns:["Case","Checks","Failed","P95 (ms)","Budget"],
+       rows:data.cases.map(r=>[r.name,r.total,r.failed,r.p95,r.verdict])},
+      {name:"Statuses",columns:["HTTP","Count"],rows:data.statuses},
+      {name:"Runs",columns:["Recorded UTC","Origin","Partial","Checks","P95 (ms)"],
+       rows:data.runs.map(r=>[r.recordedAt,r.imported ? "Import" : "Tab",r.partial ? "Yes" : "No",r.total,r.p95])}
+    ]);
+  }
+
+  return {comparison, performance, regression,validation};
 })();
 if (typeof module !== "undefined") module.exports = reports;
