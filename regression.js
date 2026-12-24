@@ -34,6 +34,20 @@ const regression = (() => {
     return {name:rule.name,status:response.status,ms:response.ms,failures};
   }
 
-  return {checkCase, evaluate};
+  function checkSuite(suite) {
+    if (!Array.isArray(suite) || suite.length < 1 || suite.length > 50) throw Error("Use an array of 1 to 50 cases.");
+    const names = new Set();
+    suite.forEach((rule,i)=>{
+      try {
+        checkCase(rule);
+        const key = rule.name.toLowerCase();
+        if (names.has(key)) throw Error("Duplicate name: "+rule.name);
+        names.add(key);
+      } catch (error) { throw Error("Case "+(i+1)+": "+error.message); }
+    });
+    return suite;
+  }
+
+  return {checkCase, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
