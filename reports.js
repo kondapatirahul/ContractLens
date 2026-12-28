@@ -58,7 +58,25 @@ const reports = (() => {
        rows:data.runs.map(r=>[r.recordedAt,r.imported ? "Import" : "Tab",r.partial ? "Yes" : "No",r.total,r.p95])}
     ]);
   }
+  function performanceCsv(data) {
+    const cases = Array.isArray(data?.cases) ? data.cases : [];
+    const lines = [
+      ["Case Name","Total Checks","Failed Checks","Measured Samples","P95 Latency","Verdict","Budget (ms)"].map(csvCell).join(",")
+    ];
+    for (const item of cases) {
+      lines.push([
+        item.name,
+        item.total,
+        item.failed,
+        item.measured,
+        item.p95,
+        item.verdict,
+        data?.thresholdMs
+      ].map(csvCell).join(","));
+    }
+    return lines.join("\r\n") + "\r\n";
+  }
 
-  return {comparison, comparisonCsv, performance, regression,validation};
+  return {comparison, comparisonCsv, performance, performanceCsv, regression,validation};
 })();
 if (typeof module !== "undefined") module.exports = reports;

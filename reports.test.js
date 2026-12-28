@@ -177,4 +177,68 @@ test("comparison CSV distinguishes missing values from empty strings",()=>{
   );
 });
 
+test("performance CSV exports headers and handles empty reports gracefully",()=>{
+  const header="Case Name,Total Checks,Failed Checks,Measured Samples,P95 Latency,Verdict,Budget (ms)\r\n";
+  assert.equal(reports.performanceCsv({thresholdMs:500,cases:[]}),header);
+  assert.equal(reports.performanceCsv(null),header);
+});
+
+test("performance CSV exports numeric values, verdicts, budget, and missing values",()=>{
+  const data={
+    thresholdMs:250,
+    cases:[
+      {name:"Orders",total:10,failed:0,measured:10,p95:0,verdict:"Within"},
+      {name:"Slow",total:5,failed:2,measured:5,p95:420,verdict:"Over"},
+      {name:"Timeout",total:3,failed:3,measured:0,p95:null,verdict:"No timing"}
+    ]
+  };
+  assert.equal(
+    reports.performanceCsv(data),
+    [
+      "Case Name,Total Checks,Failed Checks,Measured Samples,P95 Latency,Verdict,Budget (ms)",
+      "Orders,10,0,10,0,Within,250",
+      "Slow,5,2,5,420,Over,250",
+      "Timeout,3,3,0,N/A,No timing,250"
+    ].join("\r\n")+"\r\n"
+  );
+});
+
+test("performance CSV escapes special characters, preserves Unicode, and stays distinct for empty strings",()=>{
+  const data={
+    thresholdMs:100,
+    cases:[
+      {name:'API, "v2"\n日本語/₹',total:1,failed:0,measured:1,p95:42,verdict:"Within"},
+      {name:"",total:undefined,failed:null,measured:0,p95:undefined,verdict:"No timing"}
+    ]
+  };
+  assert.equal(
+    reports.performanceCsv(data),
+    [
+      "Case Name,Total Checks,Failed Checks,Measured Samples,P95 Latency,Verdict,Budget (ms)",
+      '"API, ""v2""\n日本語/₹",1,0,1,42,Within,100',
+      ",N/A,N/A,0,N/A,No timing,100"
+    ].join("\r\n")+"\r\n"
+  );
+});
+
+test("performance CSV export preserves original order independently of display sorting",()=>{
+  const metrics=require("./metrics");
+  const rows=[
+    {name:"Zeta",status:200,ms:20,failed:false},
+    {name:"Alpha",status:200,ms:100,failed:true}
+  ];
+  const original=metrics.budget(rows,50);
+  const sortedView=metrics.sortCases(original,"name-asc");
+  assert.deepEqual(sortedView.map(c=>c.name),["Alpha","Zeta"]);
+  const csv=reports.performanceCsv({thresholdMs:50,cases:original});
+  assert.equal(
+    csv,
+    [
+      "Case Name,Total Checks,Failed Checks,Measured Samples,P95 Latency,Verdict,Budget (ms)",
+      "Alpha,1,1,1,100,Over,50",
+      "Zeta,1,0,1,20,Within,50"
+    ].join("\r\n")+"\r\n"
+  );
+});
+
 
