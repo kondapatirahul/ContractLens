@@ -241,7 +241,7 @@ test("loads baseline and candidate files independently and preserves pasted cont
     "dashboard","requests","schema","history","account","performance","home",
     "saveNote","results","query","sort","summary","changeSummary","rows","save",
     "filters","count","a","b","sample","demo","clear","run","promote","swap",
-    "uploadBase","uploadNew"
+    "uploadBase","uploadNew","formatBase","formatNew"
   ]) elements.set(id,makeEl(id));
   const ctx=vm.createContext({
     document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
@@ -253,7 +253,8 @@ test("loads baseline and candidate files independently and preserves pasted cont
     summarizeReport:filterReport.summarize,
     copyJsonPointer:filterReport.copyJsonPointer,
     swapValues:filterReport.swapValues,
-    readJsonFile:filterReport.readJsonFile
+    readJsonFile:filterReport.readJsonFile,
+    formatJsonText:filterReport.formatJsonText
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname,"ui.js"),"utf8"),ctx);
 
@@ -282,4 +283,90 @@ test("loads baseline and candidate files independently and preserves pasted cont
 
   await elements.get("uploadNew").onchange({target:{value:"",files:[]}});
   assert.equal(elements.get("b").value,nextRaw);
+});
+
+test("formats objects, arrays, and nested JSON with two-space indentation",()=>{
+  assert.equal(
+    filterReport.formatJsonText('{"order":42,"paid":true}',"baseline"),
+    '{\n  "order": 42,\n  "paid": true\n}'
+  );
+  assert.equal(
+    filterReport.formatJsonText('[1,{"name":"Ravi"},true]',"new response"),
+    '[\n  1,\n  {\n    "name": "Ravi"\n  },\n  true\n]'
+  );
+  assert.equal(
+    filterReport.formatJsonText('{"customer":{"tags":["vip","paid"]}}',"baseline"),
+    '{\n  "customer": {\n    "tags": [\n      "vip",\n      "paid"\n    ]\n  }\n}'
+  );
+});
+
+test("rejects invalid and empty JSON when formatting",()=>{
+  assert.throws(
+    ()=>filterReport.formatJsonText("","baseline"),
+    /Enter baseline JSON before formatting\./
+  );
+  assert.throws(
+    ()=>filterReport.formatJsonText("  \n\t  ","new response"),
+    /Enter new response JSON before formatting\./
+  );
+  assert.throws(
+    ()=>filterReport.formatJsonText("{broken","baseline"),
+    /Invalid JSON in baseline\./
+  );
+});
+
+test("formats editors independently, preserves invalid text, and works with upload and swap",async()=>{
+  const fs=require("node:fs");
+  const vm=require("node:vm");
+  const path=require("node:path");
+  const elements=new Map();
+  const makeEl=id=>({
+    id,value:"",textContent:"",hidden:false,disabled:false,children:[],
+    replaceChildren(){ this.children=[]; },
+    append(...nodes){ this.children.push(...nodes); },
+    setAttribute(){},focus(){}
+  });
+  for (const id of [
+    "dashboard","requests","schema","history","account","performance","home",
+    "saveNote","results","query","sort","summary","changeSummary","rows","save",
+    "filters","count","a","b","sample","demo","clear","run","promote","swap",
+    "uploadBase","uploadNew","formatBase","formatNew"
+  ]) elements.set(id,makeEl(id));
+  const ctx=vm.createContext({
+    document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
+    window:{addEventListener(){}},
+    location:{hash:"#dashboard"},
+    compare:()=>{ throw Error("Comparison should not run automatically"); },
+    breaking:()=>false,
+    filterReport,
+    summarizeReport:filterReport.summarize,
+    copyJsonPointer:filterReport.copyJsonPointer,
+    swapValues:filterReport.swapValues,
+    readJsonFile:filterReport.readJsonFile,
+    formatJsonText:filterReport.formatJsonText
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"ui.js"),"utf8"),ctx);
+
+  await elements.get("uploadBase").onchange({
+    target:{value:"base.json",files:[{name:"base.json",async text(){ return '{"a":1,"nested":{"b":2}}'; }}]}
+  });
+  elements.get("b").value="{invalid json";
+
+  elements.get("formatBase").onclick();
+  assert.equal(elements.get("a").value,'{\n  "a": 1,\n  "nested": {\n    "b": 2\n  }\n}');
+  assert.equal(elements.get("b").value,"{invalid json");
+  assert.match(elements.get("summary").textContent,/Formatted baseline JSON\./);
+
+  elements.get("formatNew").onclick();
+  assert.equal(elements.get("b").value,"{invalid json");
+  assert.match(elements.get("summary").textContent,/Invalid JSON in new response\./);
+
+  elements.get("swap").onclick();
+  assert.equal(elements.get("a").value,"{invalid json");
+  assert.equal(elements.get("b").value,'{\n  "a": 1,\n  "nested": {\n    "b": 2\n  }\n}');
+
+  elements.get("a").value="";
+  elements.get("formatBase").onclick();
+  assert.equal(elements.get("a").value,"");
+  assert.match(elements.get("summary").textContent,/Enter baseline JSON before formatting\./);
 });

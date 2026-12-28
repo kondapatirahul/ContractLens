@@ -32,7 +32,8 @@ textarea{display:block;width:100%;height:210px;font:15px/1.5 monospace;resize:ve
 textarea::placeholder{color:#b4c2de}
 .inputs>div{min-width:0}
 .inputs textarea{margin-bottom:10px}
-.fileUpload{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:12px}
+.editorTools{margin-bottom:12px;gap:10px}
+.fileUpload{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .fileUpload input{font-size:13px;padding:6px 10px}
 #filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:24px 0}
 #filters button[aria-pressed=true]{background:#edeaff;border-color:#5144ce;color:#4537b7}

@@ -192,3 +192,17 @@ function bindUpload(inputId, targetId, label) {
 }
 bindUpload("uploadBase", "a", "baseline");
 bindUpload("uploadNew", "b", "new response");
+
+function bindFormat(buttonId, targetId, label) {
+  el(buttonId).onclick = () => {
+    try {
+      const target = el(targetId);
+      target.value = formatJsonText(target.value, label);
+      el("summary").textContent = "Formatted " + label + " JSON.";
+    } catch (error) {
+      el("summary").textContent = error.message;
+    }
+  };
+}
+bindFormat("formatBase", "a", "baseline");
+bindFormat("formatNew", "b", "new response");
