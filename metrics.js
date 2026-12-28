@@ -59,6 +59,24 @@ const metrics = (() => {
     }));
   }
 
-  return {measure, budget, cases, remember, select, capture, statuses};
+  function sortCases(items,mode="default") {
+    if (!mode || mode === "default") return [...items];
+    const [field,direction] = mode.split("-");
+    if (!["name","p95","total","failed"].includes(field) || !["asc","desc"].includes(direction)) {
+      return [...items];
+    }
+    const factor = direction === "desc" ? -1 : 1;
+    return [...items].sort((a,b)=>{
+      if (field === "name") return factor * String(a.name ?? "").localeCompare(String(b.name ?? ""));
+      const aOk = typeof a[field] === "number" && Number.isFinite(a[field]);
+      const bOk = typeof b[field] === "number" && Number.isFinite(b[field]);
+      if (!aOk && !bOk) return 0;
+      if (!aOk) return 1;
+      if (!bOk) return -1;
+      return factor * (a[field] - b[field]);
+    });
+  }
+
+  return {measure, budget, cases, sortCases, remember, select, capture, statuses};
 })();
 if (typeof module !== "undefined") module.exports = metrics;

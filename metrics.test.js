@@ -113,3 +113,92 @@ test("selection trims search terms and ignores letter case",()=>{
   assert.equal(selected[0].rows[0].name,"Orders");
   assert.equal(runs[0].rows.length,2);
 });
+
+test("sorts performance cases by name, P95, checks, and failures without mutating input",()=>{
+  const items=[
+    {name:"Beta",total:5,failed:1,p95:40},
+    {name:"Alpha",total:2,failed:3,p95:120},
+    {name:"Gamma",total:8,failed:0,p95:null}
+  ];
+  const before=structuredClone(items);
+  assert.deepEqual(metrics.sortCases(items,"default").map(x=>x.name),["Beta","Alpha","Gamma"]);
+  assert.deepEqual(metrics.sortCases(items,"unknown-asc").map(x=>x.name),["Beta","Alpha","Gamma"]);
+  assert.deepEqual(metrics.sortCases(items,"name-asc").map(x=>x.name),["Alpha","Beta","Gamma"]);
+  assert.deepEqual(metrics.sortCases(items,"name-desc").map(x=>x.name),["Gamma","Beta","Alpha"]);
+  assert.deepEqual(metrics.sortCases(items,"p95-asc").map(x=>x.name),["Beta","Alpha","Gamma"]);
+  assert.deepEqual(metrics.sortCases(items,"p95-desc").map(x=>x.name),["Alpha","Beta","Gamma"]);
+  assert.deepEqual(metrics.sortCases(items,"total-asc").map(x=>x.name),["Alpha","Beta","Gamma"]);
+  assert.deepEqual(metrics.sortCases(items,"total-desc").map(x=>x.name),["Gamma","Beta","Alpha"]);
+  assert.deepEqual(metrics.sortCases(items,"failed-asc").map(x=>x.name),["Gamma","Beta","Alpha"]);
+  assert.deepEqual(metrics.sortCases(items,"failed-desc").map(x=>x.name),["Alpha","Beta","Gamma"]);
+  assert.deepEqual(items,before);
+});
+
+test("preserves original order on equal values and handles missing and empty results",()=>{
+  const tied=[
+    {name:"First",total:3,failed:1,p95:50},
+    {name:"Second",total:3,failed:1,p95:50},
+    {name:"MissingA",total:undefined,failed:null,p95:null},
+    {name:"MissingB",total:null,failed:undefined,p95:undefined}
+  ];
+  assert.deepEqual(metrics.sortCases(tied,"p95-asc").map(x=>x.name),["First","Second","MissingA","MissingB"]);
+  assert.deepEqual(metrics.sortCases(tied,"p95-desc").map(x=>x.name),["First","Second","MissingA","MissingB"]);
+  assert.deepEqual(metrics.sortCases(tied,"total-asc").map(x=>x.name),["First","Second","MissingA","MissingB"]);
+  assert.deepEqual(metrics.sortCases(tied,"failed-desc").map(x=>x.name),["First","Second","MissingA","MissingB"]);
+  assert.deepEqual(metrics.sortCases([],"p95-asc"),[]);
+});
+
+test("performance UI sorts displayed rows without changing exported report data",()=>{
+  const fs=require("node:fs");
+  const vm=require("node:vm");
+  const path=require("node:path");
+  const elements=new Map();
+  const makeEl=id=>({
+    id,value:id==="metricSort"?"default":id==="metricMode"?"live":"",valueAsNumber:500,
+    checked:false,textContent:"",rows:[],children:[],
+    replaceChildren(){ this.rows=[]; this.children=[]; },
+    append(...nodes){ this.children.push(...nodes); },
+    setAttribute(){},
+    insertRow(){
+      const row={cells:[],className:"",insertCell(){ const cell={textContent:""}; this.cells.push(cell); return cell; }};
+      this.rows.push(row);
+      return row;
+    }
+  });
+  for (const id of [
+    "metricMode","partialRuns","caseFilter","metricNote","caseStats","metricBudget",
+    "metricSort","budgetNote","runTrend","statusMix","metricCards","readMetrics",
+    "metricFile","exportMetrics","clearMetrics"
+  ]) elements.set(id,makeEl(id));
+  let exported=null;
+  const ctx=vm.createContext({
+    metrics,
+    el:id=>elements.get(id),
+    document:{createElement:tag=>makeEl(tag)},
+    window:{addEventListener(){}},
+    location:{hash:"#performance"},
+    performanceRuns:[{
+      mode:"live",partial:false,at:1000,
+      rows:[
+        {name:"Zeta",status:200,ms:20,failed:false},
+        {name:"Alpha",status:200,ms:100,failed:true},
+        {name:"Beta",status:null,ms:null,failed:true}
+      ]
+    }],
+    downloadJson:(name,value)=>{ exported=value; },
+    confirm:()=>false
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"metrics-ui.js"),"utf8"),ctx);
+  assert.deepEqual(elements.get("caseStats").rows.map(r=>r.cells[0].textContent),["Alpha","Zeta","Beta"]);
+
+  elements.get("metricSort").value="name-asc";
+  elements.get("metricSort").onchange();
+  assert.deepEqual(elements.get("caseStats").rows.map(r=>r.cells[0].textContent),["Alpha","Beta","Zeta"]);
+
+  elements.get("metricSort").value="p95-asc";
+  elements.get("metricSort").onchange();
+  assert.deepEqual(elements.get("caseStats").rows.map(r=>r.cells[0].textContent),["Zeta","Alpha","Beta"]);
+
+  elements.get("exportMetrics").onclick();
+  assert.deepEqual(exported.cases.map(c=>c.name),["Alpha","Zeta","Beta"]);
+});
