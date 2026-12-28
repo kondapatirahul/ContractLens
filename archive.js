@@ -110,6 +110,18 @@ const archive = (() => {
     });
   }
 
-  return {snapshot, remove, difference, totals, search, filterByDate, store, insert};
+  function sortByTime(records,order="newest") {
+    const direction = order === "oldest" ? 1 : -1;
+    return [...records].sort((a,b)=>{
+      const aOk = typeof a.now === "number" && Number.isFinite(a.now);
+      const bOk = typeof b.now === "number" && Number.isFinite(b.now);
+      if (!aOk && !bOk) return 0;
+      if (!aOk) return 1;
+      if (!bOk) return -1;
+      return direction * (a.now - b.now);
+    });
+  }
+
+  return {snapshot, remove, difference, totals, search, filterByDate, sortByTime, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
