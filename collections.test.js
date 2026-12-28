@@ -90,3 +90,125 @@ test("bundle import rejects empty and oversized request lists",()=>{
   const requests=Array.from({length:101},(_,i)=>({...sample,name:"Request "+i}));
   assert.throws(()=>lib.merge([],{format:"contractlens-requests-v1",requests}),/Invalid request bundle/);
 });
+
+test("duplicates saved request preserving supported fields and omitting headers",()=>{
+  const original = lib.template({
+    group:"Shop",name:"Create Order",method:"POST",
+    url:"https://example.test/orders",body:'{"amount":42}',headers:"Authorization: secret"
+  });
+  const rows = [original];
+  const next = lib.duplicate(rows,original);
+  assert.equal(next.length,2);
+  assert.deepEqual(next[0],{
+    group:"Shop",name:"Create Order (Copy)",method:"POST",
+    url:"https://example.test/orders",body:'{"amount":42}'
+  });
+  assert.deepEqual(next[1],original);
+  assert.equal(rows.length,1);
+  assert.ok(!Object.hasOwn(next[0],"headers"));
+});
+
+test("generates unique names across repeated duplications, case collisions, and 60-char limits",()=>{
+  const first = lib.duplicate([lib.template(sample)],sample);
+  assert.equal(first[0].name,"List (Copy)");
+  const second = lib.duplicate(first,sample);
+  assert.equal(second[0].name,"List (Copy 2)");
+  const third = lib.duplicate(second,first[0]);
+  assert.equal(third[0].name,"List (Copy 3)");
+
+  const caseCollision = lib.duplicate(
+    [lib.template(sample),lib.template({...sample,name:"list (copy)"})],
+    sample
+  );
+  assert.equal(caseCollision[0].name,"List (Copy 2)");
+
+  const otherGroup = lib.duplicate(
+    [lib.template(sample),lib.template({...sample,group:"Other"})],
+    {...sample,group:"Other"}
+  );
+  assert.equal(otherGroup[0].name,"List (Copy)");
+
+  const longItem = lib.template({...sample,name:"x".repeat(60)});
+  const longCopy = lib.duplicate([longItem],longItem);
+  assert.equal(longCopy[0].name.length,60);
+  assert.ok(longCopy[0].name.endsWith(" (Copy)"));
+});
+
+test("duplicated request can be edited and deleted independently and respects the 100-request limit",()=>{
+  const original = lib.template({...sample,method:"POST",body:'{"v":1}'});
+  const afterDup = lib.duplicate([original],original);
+  const copy = afterDup[0];
+  const edited = lib.put(afterDup,{...copy,body:'{"v":2}'},true);
+  assert.equal(edited.find(r=>r.name===original.name).body,'{"v":1}');
+  assert.equal(edited.find(r=>r.name===copy.name).body,'{"v":2}');
+  const afterDelete = lib.remove(edited,copy);
+  assert.equal(afterDelete.length,1);
+  assert.equal(afterDelete[0].name,original.name);
+
+  const full = Array.from({length:100},(_,i)=>lib.template({...sample,name:"Req "+i}));
+  assert.throws(()=>lib.duplicate(full,full[0]),/Limit of 100 saved requests reached/);
+});
+
+test("collections UI duplicates atomically, refreshes list, and surfaces persistence errors",async()=>{
+  const fs = require("node:fs");
+  const vm = require("node:vm");
+  const path = require("node:path");
+  let stored = [lib.template({...sample,method:"POST",body:'{"ok":true}'})];
+  let failWrites = false;
+  const elements = new Map();
+  const makeEl = (tag="div") => ({
+    tag,value:"",textContent:"",hidden:false,disabled:false,className:"",type:"",children:[],
+    replaceChildren(...nodes){ this.children=[...nodes]; },
+    append(...nodes){ this.children.push(...nodes); },
+    add(option){ this.children.push(option); },
+    setAttribute(name,value){ this[name]=value; },
+    addEventListener(){},
+    focus(){}
+  });
+  for (const id of [
+    "storeRequest","groupName","requestName","method","endpoint","body","headers",
+    "groupFilter","requestSearch","savedRequests","shelfNotice","refreshShelf",
+    "previewText","envBase","envValues","previewUrl","saveEnv","envName","envList",
+    "loadEnv","envNote","deleteEnv","exportShelf","importShelf"
+  ]) elements.set(id,makeEl(id));
+  const ctx = vm.createContext({
+    library:lib,
+    archive:{
+      async store(update){
+        if (update) {
+          if (failWrites) throw Error("Storage full.");
+          stored = update(stored);
+        }
+        return stored;
+      }
+    },
+    profileKey:async()=>"guest",
+    globalThis:{indexedDB:{}},
+    document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
+    Option:function(text,value){ this.text=text; this.value=value; },
+    el:id=>elements.get(id),
+    composer:{oninput(){}},
+    invalidate(){},
+    pending:false,
+    confirm:()=>true,
+    downloadJson(){},
+    client:{endpoint:x=>x}
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"collections-ui.js"),"utf8"),ctx);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(elements.get("savedRequests").children.length,1);
+
+  const dupButton = elements.get("savedRequests").children[0].children.find(c=>c.textContent==="Duplicate");
+  assert.ok(dupButton);
+  assert.equal(dupButton["aria-label"],"Duplicate Shop / List");
+
+  await dupButton.onclick();
+  assert.equal(stored.length,2);
+  assert.equal(elements.get("savedRequests").children.length,2);
+  assert.equal(elements.get("shelfNotice").textContent,"Duplicated as List (Copy)");
+
+  failWrites = true;
+  await dupButton.onclick();
+  assert.equal(stored.length,2);
+  assert.equal(elements.get("shelfNotice").textContent,"Storage full.");
+});

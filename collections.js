@@ -28,6 +28,25 @@ const library = (() => {
   function remove(rows,item) {
     return rows.filter(row=>key(row)!==key(item));
   }
+  function nextCopyName(rows,item) {
+    const used = new Set(
+      rows
+        .filter(row=>row.group.toLowerCase()===item.group.toLowerCase())
+        .map(row=>row.name.toLowerCase())
+    );
+    const base = item.name.replace(/ \(Copy(?: \d+)?\)$/i,"").trim() || item.name.trim();
+    for (let n=1;n<=101;n++) {
+      const suffix = n===1 ? " (Copy)" : " (Copy "+n+")";
+      const candidate = (base.slice(0,60-suffix.length).trim() || "Request")+suffix;
+      if (!used.has(candidate.toLowerCase())) return candidate;
+    }
+    throw Error("Could not generate a unique request name.");
+  }
+  function duplicate(rows,item) {
+    const source = template(item);
+    const name = nextCopyName(rows,source);
+    return put(rows,{...source,name},false);
+  }
 
   function search(rows,group,term) {
     const needle = term.trim().toLowerCase();
@@ -92,6 +111,6 @@ const library = (() => {
     return data.requests.reduceRight((list,row)=>put(list,row),rows);
   }
 
-  return {template, merge, bundle, savePreset, preset, resolve, environment, search, remove, key, put};
+  return {template, merge, bundle, savePreset, preset, resolve, environment, search, remove, key, put, duplicate, nextCopyName};
 })();
 if (typeof module !== "undefined") module.exports = library;
