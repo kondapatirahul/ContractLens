@@ -154,3 +154,114 @@ test("read-only storage returns saved entries without writing",async()=>{
   assert.deepEqual(result,reports);
   assert.equal(writes,0);
 });
+
+test("date filtering includes both start and end boundary dates in local time",()=>{
+  const entries=[
+    archive.snapshot("Before",[],"b",new Date(2026,11,9,23,59,59,999).getTime()),
+    archive.snapshot("StartEdge",[],"s",new Date(2026,11,10,0,0,0,0).getTime()),
+    archive.snapshot("Middle",[],"m",new Date(2026,11,11,12,0,0,0).getTime()),
+    archive.snapshot("EndEdge",[],"e",new Date(2026,11,12,23,59,59,999).getTime()),
+    archive.snapshot("After",[],"a",new Date(2026,11,13,0,0,0,0).getTime())
+  ];
+  assert.deepEqual(
+    archive.filterByDate(entries,"2026-12-10","2026-12-12").map(item=>item.name),
+    ["StartEdge","Middle","EndEdge"]
+  );
+  assert.deepEqual(
+    archive.filterByDate(entries,"2026-12-11","2026-12-11").map(item=>item.name),
+    ["Middle"]
+  );
+  assert.equal(entries.length,5);
+});
+
+test("date filtering supports start-only, end-only, empty results, and clearing",()=>{
+  const entries=[
+    archive.snapshot("Day1",[],"1",new Date(2026,0,1,8,30,0,0).getTime()),
+    archive.snapshot("Day2",[],"2",new Date(2026,0,5,18,0,0,0).getTime()),
+    archive.snapshot("Day3",[],"3",new Date(2026,0,10,22,15,0,0).getTime())
+  ];
+  assert.deepEqual(
+    archive.filterByDate(entries,"2026-01-05","").map(item=>item.name),
+    ["Day2","Day3"]
+  );
+  assert.deepEqual(
+    archive.filterByDate(entries,"","2026-01-05").map(item=>item.name),
+    ["Day1","Day2"]
+  );
+  assert.deepEqual(
+    archive.filterByDate(entries,"2026-02-01","2026-02-10"),
+    []
+  );
+  assert.deepEqual(
+    archive.filterByDate(entries,"","").map(item=>item.name),
+    ["Day1","Day2","Day3"]
+  );
+});
+
+test("date filtering rejects invalid ranges where start is later than end",()=>{
+  const entries=[archive.snapshot("Only",[],"1",new Date(2026,5,10,12,0,0,0).getTime())];
+  assert.throws(
+    ()=>archive.filterByDate(entries,"2026-06-15","2026-06-10"),
+    /Start date cannot be later than end date\./
+  );
+  assert.equal(entries.length,1);
+});
+
+test("date filtering combines with search and clears via Clear Dates without losing records",async()=>{
+  const fs=require("node:fs");
+  const vm=require("node:vm");
+  const path=require("node:path");
+  const saved=[
+    archive.snapshot("Orders v1",[sample],"1",new Date(2026,11,10,9,0,0,0).getTime()),
+    archive.snapshot("Orders v2",[sample],"2",new Date(2026,11,15,15,0,0,0).getTime()),
+    archive.snapshot("Cart v1",[],"3",new Date(2026,11,15,20,0,0,0).getTime())
+  ];
+  const elements=new Map();
+  const makeEl=(tag="div")=>({
+    tag,value:"",textContent:"",hidden:false,disabled:false,className:"",open:false,children:[],
+    replaceChildren(){ this.children=[]; },
+    append(...nodes){ this.children.push(...nodes); },
+    scrollIntoView(){}
+  });
+  for (const id of [
+    "savedList","historyDelta","historyStatus","findHistory","riskHistory",
+    "historyStart","historyEnd","clearHistoryDates","keepReport","reportName",
+    "saveNote","refreshHistory","wipeHistory"
+  ]) elements.set(id,makeEl(id));
+  const ctx=vm.createContext({
+    archive,
+    el:id=>elements.get(id),
+    document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
+    window:{addEventListener(){}},
+    location:{hash:"#history"},
+    profileKey:async()=>"entries",
+    globalThis:{indexedDB:null},
+    report:[],
+    crypto:{getRandomValues:arr=>arr},
+    confirm:()=>false
+  });
+  ctx.archive={...archive,store:async()=>saved};
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"history-ui.js"),"utf8"),ctx);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(elements.get("savedList").children.length,3);
+
+  elements.get("historyStart").value="2026-12-15";
+  elements.get("historyEnd").value="2026-12-15";
+  elements.get("findHistory").value="orders";
+  elements.get("historyStart").onchange();
+  assert.equal(elements.get("savedList").children.length,1);
+  assert.match(elements.get("historyStatus").textContent,/^1 of 3 saves/);
+
+  elements.get("historyStart").value="2026-12-20";
+  elements.get("historyEnd").value="2026-12-15";
+  elements.get("historyStart").onchange();
+  assert.equal(elements.get("savedList").children.length,0);
+  assert.match(elements.get("historyStatus").textContent,/Start date cannot be later than end date\./);
+
+  elements.get("findHistory").value="";
+  elements.get("clearHistoryDates").onclick();
+  assert.equal(elements.get("historyStart").value,"");
+  assert.equal(elements.get("historyEnd").value,"");
+  assert.equal(elements.get("savedList").children.length,3);
+  assert.equal(saved.length,3);
+});

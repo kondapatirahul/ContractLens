@@ -7,8 +7,15 @@ function drawHistory() {
   el("historyDelta").hidden = true;
   const reference = savedReports.find(item=>item.id === referenceId);
   if (!reference) referenceId = null;
+  let dated;
+  try {
+    dated = archive.filterByDate(savedReports,el("historyStart").value,el("historyEnd").value);
+  } catch (error) {
+    el("historyStatus").textContent = error.message;
+    return;
+  }
   el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
-  const matches = archive.search(savedReports,el("findHistory").value,el("riskHistory").value);
+  const matches = archive.search(dated,el("findHistory").value,el("riskHistory").value);
   if (savedReports.length) el("historyStatus").textContent = matches.length+" of "+savedReports.length+" saves";
   if (matches.length) {
     const {changes,breaks} = archive.totals(matches);
@@ -98,6 +105,13 @@ el("refreshHistory").onclick = loadHistory;
 window.addEventListener("focus",loadHistory);
 el("findHistory").oninput = drawHistory;
 el("riskHistory").onchange = drawHistory;
+el("historyStart").onchange = drawHistory;
+el("historyEnd").onchange = drawHistory;
+el("clearHistoryDates").onclick = () => {
+  el("historyStart").value = "";
+  el("historyEnd").value = "";
+  drawHistory();
+};
 
 function historyTable(rows) {
   if (!rows.length) return document.createTextNode("No structural changes.");
