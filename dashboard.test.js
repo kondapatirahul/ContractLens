@@ -89,3 +89,40 @@ test("sorting compares mixed-case field paths alphabetically",()=>{
     ['$["gamma"]','$["beta"]','$["Alpha"]']
   );
 });
+
+test("summarizes zero changes correctly",()=>{
+  assert.deepEqual(
+    filterReport.summarize(compare({order:42},{order:42})),
+    {total:0,added:0,removed:0,typeChanged:0}
+  );
+});
+
+test("summarizes individual change types accurately",()=>{
+  assert.deepEqual(
+    filterReport.summarize(compare({},{currency:"INR",paid:true})),
+    {total:2,added:2,removed:0,typeChanged:0}
+  );
+  assert.deepEqual(
+    filterReport.summarize(compare({old:1,extra:2},{})),
+    {total:2,added:0,removed:2,typeChanged:0}
+  );
+  assert.deepEqual(
+    filterReport.summarize(compare({order:42,paid:true},{order:"42",paid:"yes"})),
+    {total:2,added:0,removed:0,typeChanged:2}
+  );
+});
+
+test("summarizes mixed results including review items without mutating input",()=>{
+  const before=structuredClone(items);
+  assert.deepEqual(
+    filterReport.summarize(items),
+    {total:4,added:1,removed:1,typeChanged:1}
+  );
+  assert.deepEqual(items,before);
+});
+
+test("summary counts stay identical regardless of display sort order",()=>{
+  const baseline=filterReport.summarize(items);
+  assert.deepEqual(filterReport.summarize(filterReport(items,"All","","asc")),baseline);
+  assert.deepEqual(filterReport.summarize(filterReport(items,"All","","desc")),baseline);
+});

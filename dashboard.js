@@ -10,4 +10,14 @@ function filterReport(items, category, query, sort = "default") {
   if (sort === "desc") return filtered.sort((a, b) => b.path.localeCompare(a.path));
   return filtered;
 }
+function summarizeReport(items) {
+  let added = 0, removed = 0, typeChanged = 0;
+  for (const item of items) {
+    if (item.status === "Added") added++;
+    else if (item.status === "Removed") removed++;
+    else if (item.status === "Type changed") typeChanged++;
+  }
+  return { total: items.length, added, removed, typeChanged };
+}
+filterReport.summarize = summarizeReport;
 if (typeof module !== "undefined") module.exports = filterReport;
