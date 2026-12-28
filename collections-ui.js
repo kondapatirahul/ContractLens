@@ -49,6 +49,22 @@ function drawShelf() {
     const open = document.createElement("button");
     open.textContent = "Load";
     open.onclick = () => openTemplate(row);
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "Duplicate";
+    copy.setAttribute("aria-label","Duplicate "+row.group+" / "+row.name);
+    copy.onclick = async () => {
+      try {
+        let created;
+        templates = await workspace("templates",old=>{
+          const next = library.duplicate(old,row);
+          created = next[0];
+          return next;
+        });
+        drawGroups();
+        shelf("shelfNotice").textContent = "Duplicated as "+created.name;
+      } catch (error) { notifyShelf(error); }
+    };
     const remove = document.createElement("button");
     remove.textContent = "Delete";
     remove.onclick = async () => {
@@ -59,7 +75,7 @@ function drawShelf() {
         shelf("shelfNotice").textContent = "Request deleted.";
       } catch (error) { notifyShelf(error); }
     };
-    line.append(open,remove);
+    line.append(open,copy,remove);
     list.append(line);
   }
 }
