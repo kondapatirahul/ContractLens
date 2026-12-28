@@ -209,7 +209,20 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <input type="file" id="metricFile" accept=".json,application/json" hidden></div>
 <section id="metricCards"></section>
 <article><h2>Case breakdown</h2>
+<div class="actions">
 <label>P95 budget (ms) <input type="number" id="metricBudget" min="0" step="any" value="500"></label>
+<label for="metricSort">Sort by <select id="metricSort" aria-label="Sort performance cases">
+<option value="default">Default order</option>
+<option value="name-asc">Case name A–Z</option>
+<option value="name-desc">Case name Z–A</option>
+<option value="p95-asc">P95 latency (lowest first)</option>
+<option value="p95-desc">P95 latency (highest first)</option>
+<option value="total-asc">Checks (lowest first)</option>
+<option value="total-desc">Checks (highest first)</option>
+<option value="failed-asc">Failures (lowest first)</option>
+<option value="failed-desc">Failures (highest first)</option>
+</select></label>
+</div>
 <p id="budgetNote" role="status"></p>
 <table><thead><tr><th>Case</th><th>Checks</th><th>Failed</th><th>Measured</th><th>P95</th><th>Budget</th></tr></thead>
 <tbody id="caseStats"></tbody></table></article>

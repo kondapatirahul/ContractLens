@@ -23,7 +23,7 @@ function drawMetrics() {
   el("budgetNote").textContent = valid
     ? items.filter(item=>item.verdict==="Over").length+" cases over budget. This does not change test results."
     : "Enter a nonnegative budget to compare cases.";
-  for (const item of items) {
+  for (const item of metrics.sortCases(items,el("metricSort").value)) {
     const row = breakdown.insertRow();
     if (item.verdict==="Over") row.className = "warn";
     for (const value of [item.name,item.total,item.failed,item.measured,latency(item.p95),item.verdict || "N/A"]) {
@@ -59,7 +59,7 @@ function drawMetrics() {
     cards.append(card);
   }
 }
-el("metricBudget").oninput = el("metricMode").onchange = el("partialRuns").onchange = el("caseFilter").oninput = drawMetrics;
+el("metricBudget").oninput = el("metricMode").onchange = el("partialRuns").onchange = el("caseFilter").oninput = el("metricSort").onchange = drawMetrics;
 window.addEventListener("hashchange",drawMetrics);
 drawMetrics();
 
