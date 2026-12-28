@@ -72,6 +72,8 @@ summary{cursor:pointer;font-weight:650}
 #schema details{margin-bottom:20px}
 #schema textarea{height:300px}
 #violations td:first-child{font-family:monospace;overflow-wrap:anywhere}
+.violationTools{margin-bottom:8px;gap:12px}
+#filterKeyword{font:inherit;padding:10px;border:1px solid #d6deea;border-radius:9px;background:white;color:inherit;max-width:100%}
 #more{margin-top:16px}
 
 .savePanel{margin-top:20px;background:#edf1fb;border-radius:14px;padding:18px}

@@ -14,15 +14,31 @@ function showPage() {
   }
   el("more").hidden = shown === visibleFindings.length;
 }
+function populateKeywords(issues) {
+  const select = el("filterKeyword");
+  select.replaceChildren();
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "All Keywords";
+  select.append(allOption);
+  for (const keyword of contracts.issueKeywords(issues)) {
+    const option = document.createElement("option");
+    option.value = keyword;
+    option.textContent = keyword;
+    select.append(option);
+  }
+  select.value = "all";
+}
 function renderViolations() {
   const query = el("findViolation").value;
-  visibleFindings = contracts.searchIssues(findings,query);
+  const keyword = el("filterKeyword").value || "all";
+  visibleFindings = contracts.filterIssues(findings,query,keyword);
   shown = 0;
   el("violations").replaceChildren();
   showPage();
   if (findings.length && !visibleFindings.length) {
     el("violationStatus").textContent = "No matching violations found.";
-  } else if (query.trim()) {
+  } else if (query.trim() || keyword !== "all") {
     el("violationStatus").textContent = "Showing "+visibleFindings.length+" of "+findings.length+" violations";
   } else {
     el("violationStatus").textContent = "";
@@ -30,11 +46,13 @@ function renderViolations() {
 }
 el("more").onclick = showPage;
 el("findViolation").oninput = renderViolations;
+el("filterKeyword").onchange = renderViolations;
 function clearValidation() {
   findings = [];
   visibleFindings = [];
   shown = 0;
   el("findViolation").value = "";
+  populateKeywords([]);
   el("violationStatus").textContent = "";
   el("reportFile").disabled = true;
   el("violations").replaceChildren();
@@ -47,6 +65,7 @@ el("validate").onclick = () => {
   try {
     const issues = contracts.validate(readJson("rules","schema"),readJson("subject","response"));
     findings = issues;
+    populateKeywords(findings);
     el("reportFile").disabled = false;
     el("findings").hidden = !issues.length;
     renderViolations();

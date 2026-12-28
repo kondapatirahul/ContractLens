@@ -97,6 +97,15 @@ const contracts = (() => {
       String(issue.message || "").toLowerCase().includes(needle)
     );
   }
-  return {validate,check,draft,searchIssues};
+  function issueKeywords(issues) {
+    return [...new Set(issues.map(issue => issue.keyword).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  }
+  function filterIssues(issues, query = "", keyword = "all") {
+    const byKeyword = !keyword || keyword === "all"
+      ? issues
+      : issues.filter(issue => issue.keyword === keyword);
+    return searchIssues(byKeyword, query);
+  }
+  return {validate,check,draft,searchIssues,issueKeywords,filterIssues};
 })();
 if (typeof module !== "undefined") module.exports = contracts;
