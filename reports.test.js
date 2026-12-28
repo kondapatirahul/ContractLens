@@ -122,4 +122,59 @@ test("performance report preserves status and run metadata",()=>{
   ]);
 });
 
+test("comparison CSV exports headers and empty reports gracefully",()=>{
+  assert.equal(
+    reports.comparisonCsv([]),
+    "Change Type,JSON Path,Before Value,After Value\r\n"
+  );
+});
+
+test("comparison CSV includes all change types and ignores extra fields",()=>{
+  const {compare}=require("./compare");
+  const rows=compare(
+    {old:1,order:42,rows:[]},
+    {order:"42",rows:[1],currency:"INR"}
+  ).map(row=>({...row,secret:"omit"}));
+  assert.equal(
+    reports.comparisonCsv(rows),
+    [
+      "Change Type,JSON Path,Before Value,After Value",
+      'Removed,"$[""old""]",number,-',
+      'Type changed,"$[""order""]",number,string',
+      'Review,"$[""rows""]",0 items,1 items',
+      'Added,"$[""currency""]",-,string'
+    ].join("\r\n")+"\r\n"
+  );
+});
+
+test("comparison CSV escapes commas, quotes, line breaks, and preserves Unicode",()=>{
+  const rows=[
+    {status:"Added",path:'$["a,b"]',from:"-",to:'line1\n"line2"\r\n₹'},
+    {status:"Removed",path:'$["日本語/résumé"]',from:"héllo,世界",to:"-"}
+  ];
+  assert.equal(
+    reports.comparisonCsv(rows),
+    [
+      "Change Type,JSON Path,Before Value,After Value",
+      'Added,"$[""a,b""]",-,"line1\n""line2""\r\n₹"',
+      'Removed,"$[""日本語/résumé""]","héllo,世界",-'
+    ].join("\r\n")+"\r\n"
+  );
+});
+
+test("comparison CSV distinguishes missing values from empty strings",()=>{
+  const rows=[
+    {status:"Type changed",path:'$["missing"]',from:null,to:undefined},
+    {status:"Type changed",path:'$["empty"]',from:"",to:"string"}
+  ];
+  assert.equal(
+    reports.comparisonCsv(rows),
+    [
+      "Change Type,JSON Path,Before Value,After Value",
+      'Type changed,"$[""missing""]",N/A,N/A',
+      'Type changed,"$[""empty""]",,string'
+    ].join("\r\n")+"\r\n"
+  );
+});
+
 
