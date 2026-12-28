@@ -19,13 +19,24 @@ function clearRun() {
   el("runTargets").hidden = true;
   lastRun = null;
   el("exportRun").disabled = true;
+  el("suiteFilter").value = "all";
+  el("suiteControls").hidden = true;
+  el("suiteFilterStatus").textContent = "";
   el("suiteResults").replaceChildren();
   suiteMessage("");
 }
 el("suiteInput").oninput = clearRun;
-function reviewSuite(results) {
-  clearRun();
-  for (const row of results) {
+function renderSuiteResults() {
+  const container = el("suiteResults");
+  container.replaceChildren();
+  const status = el("suiteFilterStatus");
+  if (!lastRun) {
+    status.textContent = "";
+    return;
+  }
+  const mode = el("suiteFilter").value || "all";
+  const visible = regression.filterResults(lastRun.results,mode);
+  for (const row of visible) {
     const item = document.createElement("article");
     const title = document.createElement("strong");
     title.className = row.failures.length ? "failure" : "success";
@@ -37,11 +48,28 @@ function reviewSuite(results) {
       item.append(line);
     }
     if (row.failures.length>50) item.append("Showing the first 50 failures.");
-    el("suiteResults").append(item);
+    container.append(item);
   }
+  if (!visible.length) {
+    status.textContent = mode === "failed"
+      ? "No failed cases."
+      : mode === "passed"
+        ? "No passed cases."
+        : "No regression cases.";
+  } else if (mode !== "all") {
+    status.textContent = "Showing "+visible.length+" of "+lastRun.results.length+" cases";
+  } else {
+    status.textContent = "";
+  }
+}
+el("suiteFilter").onchange = renderSuiteResults;
+function reviewSuite(results) {
+  clearRun();
   const totals = regression.summary(results);
   lastRun = {mode:"offline",summary:totals,results};
   el("exportRun").disabled = false;
+  el("suiteControls").hidden = false;
+  renderSuiteResults();
   suiteMessage(totals.passed+" passed / "+totals.failed+" failed / "+totals.elapsedMs+" ms combined");
 }
 el("runOffline").onclick = () => {

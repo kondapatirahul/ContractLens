@@ -115,6 +115,8 @@ summary{cursor:pointer;font-weight:650}
 #importShelf{margin:12px 0;display:block}
 
 #suiteInput{height:290px}
+.suiteTools{margin:10px 0;gap:12px}
+#suiteFilter{font:inherit;padding:10px;border:1px solid #d6deea;border-radius:9px;background:white;color:inherit;max-width:100%}
 #suiteResults{display:grid;gap:8px;max-height:420px;overflow:auto}
 #suiteResults article{padding:14px;overflow-wrap:anywhere;background:#f6f8fc}
 #suiteNote{font-weight:650;overflow-wrap:anywhere}

@@ -118,6 +118,12 @@ const regression = (() => {
     };
   }
 
-  return {checkCase, batch, assess, plan, summary, offline, checkSuite, evaluate};
+  function filterResults(results,mode="all") {
+    if (mode === "failed") return results.filter(row=>row.failures.length>0);
+    if (mode === "passed") return results.filter(row=>row.failures.length===0);
+    return results;
+  }
+
+  return {checkCase, batch, assess, plan, summary, filterResults, offline, checkSuite, evaluate};
 })();
 if (typeof module !== "undefined") module.exports = regression;
