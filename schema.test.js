@@ -102,8 +102,9 @@ test("schema UI filters violations live and preserves full findings for export",
   const contracts = require("./schema");
   const elements = new Map();
   const makeEl = id => ({
-    id,value:"",textContent:"",hidden:false,disabled:false,rows:[],
-    replaceChildren(){ this.rows=[]; },
+    id,value:id==="filterKeyword"?"all":"",textContent:"",hidden:false,disabled:false,rows:[],children:[],
+    replaceChildren(){ this.rows=[]; this.children=[]; },
+    append(...nodes){ this.children.push(...nodes); },
     insertRow(){
       const row={cells:[],insertCell(){ const cell={textContent:""}; this.cells.push(cell); return cell; }};
       this.rows.push(row);
@@ -112,14 +113,14 @@ test("schema UI filters violations live and preserves full findings for export",
   });
   for (const id of [
     "rules","subject","validate","sampleRule","reportFile","findings",
-    "violations","more","outcome","findViolation","violationStatus",
+    "violations","more","outcome","findViolation","filterKeyword","violationStatus",
     "draftRule","saveRule","fromBase","fromNew","checkLive","summary","notice"
   ]) elements.set(id,makeEl(id));
   let exported = null;
   const ctx = vm.createContext({
     contracts,
     el:id=>elements.get(id),
-    document:{createElement:()=>({click(){},set href(v){},set download(v){}})},
+    document:{createElement:tag=>tag==="option"?{value:"",textContent:""}:{click(){},set href(v){},set download(v){}}},
     URL:{createObjectURL(blob){ exported=blob; return "blob:test"; },revokeObjectURL(){}},
     Blob:class { constructor(parts){ this.text=parts.join(""); } },
     setTimeout:()=>{},
@@ -137,15 +138,19 @@ test("schema UI filters violations live and preserves full findings for export",
   elements.get("subject").value = JSON.stringify({total:-5});
   elements.get("validate").onclick();
   assert.equal(elements.get("violations").rows.length,2);
+  assert.deepEqual(
+    elements.get("filterKeyword").children.map(option=>option.value),
+    ["all","minimum","required"]
+  );
   assert.equal(elements.get("violationStatus").textContent,"");
 
-  elements.get("findViolation").value = "MINIMUM";
-  elements.get("findViolation").oninput();
+  elements.get("filterKeyword").value = "required";
+  elements.get("filterKeyword").onchange();
   assert.equal(elements.get("violations").rows.length,1);
-  assert.equal(elements.get("violations").rows[0].cells[0].textContent,"/total");
+  assert.equal(elements.get("violations").rows[0].cells[0].textContent,"/id");
   assert.equal(elements.get("violationStatus").textContent,"Showing 1 of 2 violations");
 
-  elements.get("findViolation").value = "no-such-field";
+  elements.get("findViolation").value = "MINIMUM";
   elements.get("findViolation").oninput();
   assert.equal(elements.get("violations").rows.length,0);
   assert.equal(elements.get("violationStatus").textContent,"No matching violations found.");
@@ -153,8 +158,45 @@ test("schema UI filters violations live and preserves full findings for export",
   elements.get("reportFile").onclick();
   assert.equal(JSON.parse(exported.text).length,2);
 
-  elements.get("findViolation").value = "";
-  elements.get("findViolation").oninput();
-  assert.equal(elements.get("violations").rows.length,2);
-  assert.equal(elements.get("violationStatus").textContent,"");
+  elements.get("filterKeyword").value = "all";
+  elements.get("filterKeyword").onchange();
+  assert.equal(elements.get("violations").rows.length,1);
+  assert.equal(elements.get("violations").rows[0].cells[0].textContent,"/total");
+  assert.equal(elements.get("violationStatus").textContent,"Showing 1 of 2 violations");
+
+  elements.get("rules").oninput();
+  assert.equal(elements.get("filterKeyword").value,"all");
+  assert.deepEqual(
+    elements.get("filterKeyword").children.map(option=>option.value),
+    ["all"]
+  );
+  assert.equal(elements.get("findViolation").value,"");
+});
+
+test("extracts actual violation keywords and combines keyword filtering with search",()=>{
+  const {issueKeywords,filterIssues} = require("./schema");
+  const issues = validate({
+    type:"object",
+    required:["missing"],
+    additionalProperties:false,
+    properties:{
+      age:{type:"integer"},
+      minScore:{type:"number",minimum:10},
+      maxScore:{type:"number",maximum:5},
+      role:{enum:["admin","user"]}
+    }
+  },{age:"twenty",minScore:2,maxScore:9,role:"guest",extra:true});
+  const before = structuredClone(issues);
+
+  assert.deepEqual(
+    issueKeywords(issues),
+    ["additionalProperties","enum","maximum","minimum","required","type"]
+  );
+  assert.deepEqual(filterIssues(issues,"","all").length,issues.length);
+  assert.deepEqual(filterIssues(issues,"","enum").map(x=>x.path),["/role"]);
+  assert.deepEqual(filterIssues(issues,"score","minimum").map(x=>x.path),["/minScore"]);
+  assert.deepEqual(filterIssues(issues,"score","maximum").map(x=>x.path),["/maxScore"]);
+  assert.deepEqual(filterIssues(issues,"role","type"),[]);
+  assert.deepEqual(issueKeywords([]),[]);
+  assert.deepEqual(issues,before);
 });
