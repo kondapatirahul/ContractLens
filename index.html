@@ -102,6 +102,13 @@
 <button id="stopRun" disabled>Stop</button>
 <pre id="runTargets" hidden></pre>
 <p role="status" id="suiteNote"></p>
+<div class="actions suiteTools" id="suiteControls" hidden>
+<label for="suiteFilter">Show <select id="suiteFilter" aria-label="Filter regression cases">
+<option value="all">All Cases</option>
+<option value="failed">Failed Only</option>
+<option value="passed">Passed Only</option></select></label>
+<span id="suiteFilterStatus" role="status"></span>
+</div>
 <div id="suiteResults"></div>
 </details>
 <form id="composer">
