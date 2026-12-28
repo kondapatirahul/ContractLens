@@ -28,8 +28,30 @@ function reset(message) {
   el("query").value = "";
   el("sort").value = "default";
   el("summary").textContent = message;
+  el("changeSummary").replaceChildren();
   el("rows").replaceChildren();
   el("save").disabled = true;
+}
+
+function renderSummary(items) {
+  const counts = summarizeReport(items);
+  const container = el("changeSummary");
+  container.replaceChildren();
+  for (const [label, value, warn] of [
+    ["Total changes", counts.total, false],
+    ["Added", counts.added, false],
+    ["Removed", counts.removed, counts.removed > 0],
+    ["Type changed", counts.typeChanged, counts.typeChanged > 0]
+  ]) {
+    const card = document.createElement("article");
+    if (warn) card.className = "warn";
+    const heading = document.createElement("small");
+    heading.textContent = label;
+    const count = document.createElement("strong");
+    count.textContent = String(value);
+    card.append(heading, count);
+    container.append(card);
+  }
 }
 
 function render() {
@@ -60,6 +82,7 @@ function run() {
   }
   report = compare(...values);
   el("summary").textContent = report.length+" changes / "+report.filter(breaking).length+" potential breaks";
+  renderSummary(report);
   el("filters").replaceChildren();
   for (const name of ["All","Breaks","Removed","Type changed","Added","Review"]) {
     const button = document.createElement("button");
