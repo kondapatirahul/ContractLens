@@ -26,6 +26,7 @@ function reset(message) {
   category = "All";
   el("results").hidden = true;
   el("query").value = "";
+  el("sort").value = "default";
   el("summary").textContent = message;
   el("rows").replaceChildren();
   el("save").disabled = true;
@@ -35,7 +36,7 @@ function render() {
   for (const button of el("filters").children) {
     button.setAttribute("aria-pressed", String(button.dataset.category === category));
   }
-  const visible = filterReport(report, category, el("query").value);
+  const visible = filterReport(report, category, el("query").value, el("sort").value);
   el("count").textContent = report.length
     ? "Showing "+visible.length+" of "+report.length+" changes"
     : "No structural changes detected in the sampled fields.";
@@ -76,6 +77,7 @@ function run() {
 }
 
 el("query").oninput = render;
+el("sort").onchange = render;
 el("save").onclick = () => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));

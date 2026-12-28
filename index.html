@@ -50,7 +50,7 @@
 <p>Stores the full change list including field paths, types and counts. Leave sensitive data out of labels and keys.</p>
 <strong role="status" id="saveNote"></strong></section>
 <div id="filters" aria-label="Filter changes" role="group"></div>
-<article><div class="bar"><input type="search" id="query" placeholder="Search field paths" aria-label="Search field paths"><button id="save">Download full JSON</button></div>
+<article><div class="bar"><div class="actions"><input type="search" id="query" placeholder="Search field paths" aria-label="Search field paths"><select id="sort" aria-label="Sort field paths"><option value="default">Default order</option><option value="asc">Field path A–Z</option><option value="desc">Field path Z–A</option></select></div><button id="save">Download full JSON</button></div>
 <p id="count" aria-live="polite"></p>
 <table><thead><tr><th>Change</th><th>Field path</th><th>Before</th><th>After</th></tr></thead><tbody id="rows"></tbody></table></article>
 </div>

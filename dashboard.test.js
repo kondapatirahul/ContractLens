@@ -39,3 +39,53 @@ test("unknown categories return no results without changing input",()=>{
   assert.deepEqual(filterReport(items,"Unknown",""),[]);
   assert.deepEqual(items,before);
 });
+
+test("sorts field paths A-Z and Z-A without mutating input",()=>{
+  const before=structuredClone(items);
+  assert.deepEqual(
+    filterReport(items,"All","","asc").map(item=>item.path),
+    ['$["currency"]','$["old"]','$["order"]','$["rows"]']
+  );
+  assert.deepEqual(
+    filterReport(items,"All","","desc").map(item=>item.path),
+    ['$["rows"]','$["order"]','$["old"]','$["currency"]']
+  );
+  assert.deepEqual(items,before);
+});
+
+test("default and unknown sort modes preserve filtered order",()=>{
+  const expected=items.map(item=>item.path);
+  assert.deepEqual(filterReport(items,"All","","default").map(item=>item.path),expected);
+  assert.deepEqual(filterReport(items,"All","","other").map(item=>item.path),expected);
+});
+
+test("sorting combines with risk filter and field-path search",()=>{
+  const mixed=compare(
+    {zebra:1,alpha:1,beta:{item:1}},
+    {zebra:"1",alpha:"1",beta:{item:"1"},gamma:1}
+  );
+  assert.deepEqual(
+    filterReport(mixed,"Breaks","a","asc").map(item=>item.path),
+    ['$["alpha"]','$["beta"]["item"]','$["zebra"]']
+  );
+  assert.deepEqual(
+    filterReport(mixed,"Breaks","a","desc").map(item=>item.path),
+    ['$["zebra"]','$["beta"]["item"]','$["alpha"]']
+  );
+  assert.deepEqual(
+    filterReport(mixed,"Added","a","desc").map(item=>item.path),
+    ['$["gamma"]']
+  );
+});
+
+test("sorting compares mixed-case field paths alphabetically",()=>{
+  const cased=compare({beta:1,Alpha:1,gamma:1},{beta:"1",Alpha:"1",gamma:"1"});
+  assert.deepEqual(
+    filterReport(cased,"All","","asc").map(item=>item.path),
+    ['$["Alpha"]','$["beta"]','$["gamma"]']
+  );
+  assert.deepEqual(
+    filterReport(cased,"All","","desc").map(item=>item.path),
+    ['$["gamma"]','$["beta"]','$["Alpha"]']
+  );
+});
