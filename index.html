@@ -41,8 +41,10 @@
 <button id="fromBase">Check baseline</button><button id="fromNew">Check new response</button>
 <button type="button" id="swap" aria-label="Swap baseline and new response">Swap Responses</button>
 <button id="promote">Make new response the baseline</button></div>
-<section class="inputs"><label>Baseline response<textarea id="a" spellcheck="false" placeholder="Paste original JSON"></textarea></label>
-<label>New response<textarea id="b" spellcheck="false" placeholder="Paste updated JSON"></textarea></label></section>
+<section class="inputs">
+<div><label for="a">Baseline response</label><textarea id="a" spellcheck="false" placeholder="Paste original JSON"></textarea><label class="fileUpload">Upload baseline JSON<input type="file" id="uploadBase" accept=".json"></label></div>
+<div><label for="b">New response</label><textarea id="b" spellcheck="false" placeholder="Paste updated JSON"></textarea><label class="fileUpload">Upload new response JSON<input type="file" id="uploadNew" accept=".json"></label></div>
+</section>
 <div class="bar"><button class="primary" id="run">Compare responses &rarr;</button><strong id="summary" role="status"></strong></div>
 <div id="results" hidden>
 <section id="changeSummary" aria-label="Comparison change summary"></section>
