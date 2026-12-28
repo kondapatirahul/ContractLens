@@ -20,4 +20,45 @@ function summarizeReport(items) {
   return { total: items.length, added, removed, typeChanged };
 }
 filterReport.summarize = summarizeReport;
+function toJsonPointer(path) {
+  if (typeof path !== "string" || !path.startsWith("$")) {
+    throw Error("Invalid field path.");
+  }
+  const tokens = [];
+  let i = 1;
+  while (i < path.length) {
+    if (path[i] !== "[") throw Error("Invalid field path.");
+    i++;
+    if (path[i] === '"') {
+      let end = i + 1;
+      while (end < path.length) {
+        if (path[end] === "\\") end += 2;
+        else if (path[end] === '"') break;
+        else end++;
+      }
+      if (end >= path.length || path[end + 1] !== "]") throw Error("Invalid field path.");
+      tokens.push(JSON.parse(path.slice(i, end + 1)));
+      i = end + 2;
+    } else {
+      const end = path.indexOf("]", i);
+      if (end === -1) throw Error("Invalid field path.");
+      const index = path.slice(i, end);
+      if (!/^\d+$/.test(index)) throw Error("Invalid field path.");
+      tokens.push(index);
+      i = end + 1;
+    }
+  }
+  if (!tokens.length) return "";
+  return "/" + tokens.map(token => String(token).replaceAll("~", "~0").replaceAll("/", "~1")).join("/");
+}
+async function copyJsonPointer(path, clipboard = globalThis.navigator?.clipboard) {
+  const pointer = toJsonPointer(path);
+  if (!clipboard || typeof clipboard.writeText !== "function") {
+    throw Error("Clipboard is unavailable.");
+  }
+  await clipboard.writeText(pointer);
+  return pointer;
+}
+filterReport.toJsonPointer = toJsonPointer;
+filterReport.copyJsonPointer = copyJsonPointer;
 if (typeof module !== "undefined") module.exports = filterReport;

@@ -126,3 +126,46 @@ test("summary counts stay identical regardless of display sort order",()=>{
   assert.deepEqual(filterReport.summarize(filterReport(items,"All","","asc")),baseline);
   assert.deepEqual(filterReport.summarize(filterReport(items,"All","","desc")),baseline);
 });
+
+test("converts normal, root, and nested field paths to JSON Pointers",()=>{
+  assert.equal(filterReport.toJsonPointer("$"),"");
+  assert.equal(filterReport.toJsonPointer('$["order"]'),"/order");
+  assert.equal(filterReport.toJsonPointer('$["customer"]["phone"]'),"/customer/phone");
+  assert.equal(filterReport.toJsonPointer('$["rows"][0]'),"/rows/0");
+  assert.equal(filterReport.toJsonPointer('$["rows"][0]["id"]'),"/rows/0/id");
+});
+
+test("escapes JSON Pointer special characters and preserves quoted keys",()=>{
+  const special=compare(
+    {"a/b~c":{"~/":1,'q"u\\o[t]e':1,"":1}},
+    {"a/b~c":{"~/":"1",'q"u\\o[t]e':"1","":"1"}}
+  );
+  assert.deepEqual(
+    special.map(item=>filterReport.toJsonPointer(item.path)),
+    ["/a~1b~0c/~0~1",'/a~1b~0c/q"u\\o[t]e',"/a~1b~0c/"]
+  );
+  assert.throws(()=>filterReport.toJsonPointer("order"),/Invalid field path/);
+  assert.throws(()=>filterReport.toJsonPointer('$["unclosed'),/Invalid field path/);
+});
+
+test("copies the escaped JSON Pointer via clipboard",async()=>{
+  let copied="";
+  const pointer=await filterReport.copyJsonPointer('$["a/b"]["c~d"][0]',{
+    async writeText(value){ copied=value; }
+  });
+  assert.equal(pointer,"/a~1b/c~0d/0");
+  assert.equal(copied,"/a~1b/c~0d/0");
+});
+
+test("rejects gracefully when clipboard is unavailable or fails",async()=>{
+  await assert.rejects(
+    ()=>filterReport.copyJsonPointer('$["order"]',null),
+    /Clipboard is unavailable/
+  );
+  await assert.rejects(
+    ()=>filterReport.copyJsonPointer('$["order"]',{
+      async writeText(){ throw Error("Permission denied"); }
+    }),
+    /Permission denied/
+  );
+});

@@ -41,6 +41,8 @@ article{overflow:auto}
 table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}
 td,th{border-top:1px solid #dce2ee;padding:12px 6px}
 td:nth-child(2){font-family:monospace;overflow-wrap:anywhere}
+.copyPointer{font:600 12px system-ui;padding:4px 10px;margin-left:8px;border-radius:7px;vertical-align:middle}
+.copyPointer:focus-visible{outline:2px solid #5144ce;outline-offset:2px}
 td:first-child{color:#08705e;font-weight:650}
 .warn td:first-child{color:#ae3227}
 @media(max-width:760px){

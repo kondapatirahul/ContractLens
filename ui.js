@@ -66,7 +66,41 @@ function render() {
   for (const item of visible) {
     const row = el("rows").insertRow();
     if (breaking(item) || item.status === "Review") row.className = "warn";
-    for (const value of [item.status,item.path,item.from,item.to]) row.insertCell().textContent = value;
+    row.insertCell().textContent = item.status;
+    const pathCell = row.insertCell();
+    const pathText = document.createElement("span");
+    pathText.textContent = item.path;
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "copyPointer";
+    copyButton.textContent = "Copy";
+    copyButton.title = "Copy JSON Pointer";
+    const defaultLabel = "Copy JSON Pointer for " + item.path;
+    copyButton.setAttribute("aria-label", defaultLabel);
+    let resetTimer;
+    copyButton.onclick = async () => {
+      clearTimeout(resetTimer);
+      try {
+        await copyJsonPointer(item.path);
+        copyButton.textContent = "Copied!";
+        copyButton.title = "Copied JSON Pointer";
+        copyButton.setAttribute("aria-label", "Copied JSON Pointer for " + item.path);
+      } catch {
+        copyButton.textContent = "Copy failed";
+        copyButton.title = "Could not copy to clipboard";
+        copyButton.setAttribute("aria-label", "Failed to copy JSON Pointer for " + item.path);
+      }
+      resetTimer = setTimeout(() => {
+        if (copyButton.isConnected) {
+          copyButton.textContent = "Copy";
+          copyButton.title = "Copy JSON Pointer";
+          copyButton.setAttribute("aria-label", defaultLabel);
+        }
+      }, 1500);
+    };
+    pathCell.append(pathText, copyButton);
+    row.insertCell().textContent = item.from;
+    row.insertCell().textContent = item.to;
   }
 }
 
