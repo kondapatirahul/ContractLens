@@ -31,3 +31,21 @@ reportButtons("save",()=>reports.comparison(report));
 reportButtons("reportFile",()=>reports.validation(findings));
 reportButtons("exportRun",()=>reports.regression(lastRun));
 reportButtons("exportMetrics",()=>reports.performance(performanceReport()));
+const csvButton=el("exportCsv");
+if (csvButton) {
+  const saveButton=el("save");
+  const syncCsv=()=>{csvButton.disabled=saveButton.disabled;};
+  syncCsv();
+  new MutationObserver(syncCsv).observe(saveButton,{attributes:true,attributeFilter:["disabled"]});
+  csvButton.onclick=()=>{
+    try {
+      if (saveButton.disabled) throw Error("Run the check first.");
+      const blob=new Blob([reports.comparisonCsv(report)],{type:"text/csv;charset=utf-8"});
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(blob);
+      link.download="contractlens-comparison.csv";
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    } catch (error) { alert(error.message); }
+  };
+}

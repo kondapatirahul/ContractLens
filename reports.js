@@ -9,6 +9,18 @@ const reports = (() => {
        rows:rows.map(row=>[row.status,row.path,row.from,row.to])}
     ]);
   }
+  function csvCell(value) {
+    if (value === null || value === undefined) return "N/A";
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+  }
+  function comparisonCsv(rows) {
+    const lines = [["Change Type","JSON Path","Before Value","After Value"].map(csvCell).join(",")];
+    for (const row of rows) {
+      lines.push([row.status,row.path,row.from,row.to].map(csvCell).join(","));
+    }
+    return lines.join("\r\n") + "\r\n";
+  }
   function validation(rows) {
     return create("Schema validation",[["Result",rows.length ? "Failed" : "Passed"],["Violations",rows.length]],[
       {name:"Violations",columns:["JSON pointer","Rule","Message"],
@@ -47,6 +59,6 @@ const reports = (() => {
     ]);
   }
 
-  return {comparison, performance, regression,validation};
+  return {comparison, comparisonCsv, performance, regression,validation};
 })();
 if (typeof module !== "undefined") module.exports = reports;
