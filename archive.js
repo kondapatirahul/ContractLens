@@ -81,6 +81,35 @@ const archive = (() => {
     return records.filter(entry=>entry.id !== id);
   }
 
-  return {snapshot, remove, difference, totals, search, store, insert};
+  function parseDay(value,endOfDay=false) {
+    if (!value) return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const [,year,month,day] = match.map(Number);
+    const date = endOfDay
+      ? new Date(year,month-1,day,23,59,59,999)
+      : new Date(year,month-1,day,0,0,0,0);
+    if (date.getFullYear() !== year || date.getMonth() !== month-1 || date.getDate() !== day) {
+      return null;
+    }
+    return date.getTime();
+  }
+
+  function filterByDate(records,startDate="",endDate="") {
+    const start = parseDay(startDate,false);
+    const end = parseDay(endDate,true);
+    if (start !== null && end !== null && start > end) {
+      throw Error("Start date cannot be later than end date.");
+    }
+    if (start === null && end === null) return records;
+    return records.filter(entry=>{
+      if (typeof entry.now !== "number" || !Number.isFinite(entry.now)) return false;
+      if (start !== null && entry.now < start) return false;
+      if (end !== null && entry.now > end) return false;
+      return true;
+    });
+  }
+
+  return {snapshot, remove, difference, totals, search, filterByDate, store, insert};
 })();
 if (typeof module !== "undefined") module.exports = archive;
