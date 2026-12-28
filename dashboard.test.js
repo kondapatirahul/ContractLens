@@ -169,3 +169,25 @@ test("rejects gracefully when clipboard is unavailable or fails",async()=>{
     /Permission denied/
   );
 });
+
+test("swaps two populated responses preserving exact whitespace and formatting",()=>{
+  const base='{\n  "order": 1,   \n  "note": "raw"\n}\n';
+  const next='{\t"order":"1",\n"added":true}';
+  assert.deepEqual(filterReport.swapValues(base,next),[next,base]);
+});
+
+test("swaps invalid JSON text without parsing or reformatting",()=>{
+  const raw="{ bad json\n  ";
+  const valid='{"ok":true}';
+  assert.deepEqual(filterReport.swapValues(raw,valid),[valid,raw]);
+});
+
+test("swaps when one editor is empty",()=>{
+  const populated='{\n  "a": 1\n}';
+  assert.deepEqual(filterReport.swapValues(populated,""),["",populated]);
+  assert.deepEqual(filterReport.swapValues("",populated),[populated,""]);
+});
+
+test("swaps two empty editors",()=>{
+  assert.deepEqual(filterReport.swapValues("",""),["",""]);
+});

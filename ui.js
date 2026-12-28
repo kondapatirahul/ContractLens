@@ -166,3 +166,10 @@ el("promote").onclick = () => {
   el("b").value = "";
   reset("Baseline updated. Load another response.");
 };
+
+el("swap").onclick = () => {
+  const [nextBaseline, nextCandidate] = swapValues(el("a").value, el("b").value);
+  el("a").value = nextBaseline;
+  el("b").value = nextCandidate;
+  reset(nextBaseline || nextCandidate ? "Responses swapped. Ready to compare." : "Paste two responses to begin");
+};

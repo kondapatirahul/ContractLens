@@ -61,4 +61,8 @@ async function copyJsonPointer(path, clipboard = globalThis.navigator?.clipboard
 }
 filterReport.toJsonPointer = toJsonPointer;
 filterReport.copyJsonPointer = copyJsonPointer;
+function swapValues(baseline, candidate) {
+  return [candidate, baseline];
+}
+filterReport.swapValues = swapValues;
 if (typeof module !== "undefined") module.exports = filterReport;
