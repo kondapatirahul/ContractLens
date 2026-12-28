@@ -88,4 +88,15 @@ async function readJsonFile(file, label) {
   return text;
 }
 filterReport.readJsonFile = readJsonFile;
+function formatJsonText(text, label) {
+  if (!text.trim()) {
+    throw Error("Enter " + label + " JSON before formatting.");
+  }
+  try {
+    return JSON.stringify(JSON.parse(text), null, 2);
+  } catch {
+    throw Error("Invalid JSON in " + label + ".");
+  }
+}
+filterReport.formatJsonText = formatJsonText;
 if (typeof module !== "undefined") module.exports = filterReport;
