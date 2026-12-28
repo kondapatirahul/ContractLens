@@ -77,3 +77,84 @@ test("validates nested array items and additional properties",()=>{
   },{items:[1,"bad"],extra:true});
   assert.deepEqual(issues.map(x=>x.keyword),["type","additionalProperties"]);
 });
+
+test("searches violations by JSON Pointer, message, and root path case-insensitively",()=>{
+  const {searchIssues} = require("./schema");
+  const issues = [
+    {path:"",keyword:"type",message:"Expected object, received array"},
+    {path:"/orders/0/total",keyword:"minimum",message:"Minimum is 0"},
+    {path:"/customer/name",keyword:"required",message:"Missing required property"}
+  ];
+  const before = structuredClone(issues);
+  assert.deepEqual(searchIssues(issues,"/ORDERS/0").map(x=>x.path),["/orders/0/total"]);
+  assert.deepEqual(searchIssues(issues,"  missing REQUIRED ").map(x=>x.path),["/customer/name"]);
+  assert.deepEqual(searchIssues(issues,"ROOT").map(x=>x.path),[""]);
+  assert.deepEqual(searchIssues(issues,"").length,3);
+  assert.deepEqual(searchIssues(issues,"   ").length,3);
+  assert.deepEqual(searchIssues(issues,"nonexistent"),[]);
+  assert.deepEqual(issues,before);
+});
+
+test("schema UI filters violations live and preserves full findings for export",()=>{
+  const fs = require("node:fs");
+  const vm = require("node:vm");
+  const path = require("node:path");
+  const contracts = require("./schema");
+  const elements = new Map();
+  const makeEl = id => ({
+    id,value:"",textContent:"",hidden:false,disabled:false,rows:[],
+    replaceChildren(){ this.rows=[]; },
+    insertRow(){
+      const row={cells:[],insertCell(){ const cell={textContent:""}; this.cells.push(cell); return cell; }};
+      this.rows.push(row);
+      return row;
+    }
+  });
+  for (const id of [
+    "rules","subject","validate","sampleRule","reportFile","findings",
+    "violations","more","outcome","findViolation","violationStatus",
+    "draftRule","saveRule","fromBase","fromNew","checkLive","summary","notice"
+  ]) elements.set(id,makeEl(id));
+  let exported = null;
+  const ctx = vm.createContext({
+    contracts,
+    el:id=>elements.get(id),
+    document:{createElement:()=>({click(){},set href(v){},set download(v){}})},
+    URL:{createObjectURL(blob){ exported=blob; return "blob:test"; },revokeObjectURL(){}},
+    Blob:class { constructor(parts){ this.text=parts.join(""); } },
+    setTimeout:()=>{},
+    confirm:()=>true,
+    location:{hash:"#schema"},
+    route:()=>{},
+    client:{comparisonText:()=>""},
+    lastReply:null
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"schema-ui.js"),"utf8"),ctx);
+
+  elements.get("rules").value = JSON.stringify({
+    type:"object",required:["id","total"],properties:{total:{type:"number",minimum:0}}
+  });
+  elements.get("subject").value = JSON.stringify({total:-5});
+  elements.get("validate").onclick();
+  assert.equal(elements.get("violations").rows.length,2);
+  assert.equal(elements.get("violationStatus").textContent,"");
+
+  elements.get("findViolation").value = "MINIMUM";
+  elements.get("findViolation").oninput();
+  assert.equal(elements.get("violations").rows.length,1);
+  assert.equal(elements.get("violations").rows[0].cells[0].textContent,"/total");
+  assert.equal(elements.get("violationStatus").textContent,"Showing 1 of 2 violations");
+
+  elements.get("findViolation").value = "no-such-field";
+  elements.get("findViolation").oninput();
+  assert.equal(elements.get("violations").rows.length,0);
+  assert.equal(elements.get("violationStatus").textContent,"No matching violations found.");
+
+  elements.get("reportFile").onclick();
+  assert.equal(JSON.parse(exported.text).length,2);
+
+  elements.get("findViolation").value = "";
+  elements.get("findViolation").oninput();
+  assert.equal(elements.get("violations").rows.length,2);
+  assert.equal(elements.get("violationStatus").textContent,"");
+});

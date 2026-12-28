@@ -89,6 +89,14 @@ const contracts = (() => {
     }
     return {type};
   }
-  return {validate,check,draft};
+  function searchIssues(issues, query = "") {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return issues;
+    return issues.filter(issue =>
+      (issue.path || "(root)").toLowerCase().includes(needle) ||
+      String(issue.message || "").toLowerCase().includes(needle)
+    );
+  }
+  return {validate,check,draft,searchIssues};
 })();
 if (typeof module !== "undefined") module.exports = contracts;

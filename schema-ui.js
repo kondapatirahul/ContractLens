@@ -3,20 +3,39 @@ function readJson(id,name) {
   catch { throw Error("Invalid JSON in "+name); }
 }
 let findings = [];
+let visibleFindings = [];
 let shown = 0;
 function showPage() {
-  const end = Math.min(findings.length,shown+50);
+  const end = Math.min(visibleFindings.length,shown+50);
   while (shown < end) {
-    const issue = findings[shown++];
+    const issue = visibleFindings[shown++];
     const row = el("violations").insertRow();
     for (const text of [issue.path || "(root)",issue.keyword,issue.message]) row.insertCell().textContent = text;
   }
-  el("more").hidden = shown === findings.length;
+  el("more").hidden = shown === visibleFindings.length;
+}
+function renderViolations() {
+  const query = el("findViolation").value;
+  visibleFindings = contracts.searchIssues(findings,query);
+  shown = 0;
+  el("violations").replaceChildren();
+  showPage();
+  if (findings.length && !visibleFindings.length) {
+    el("violationStatus").textContent = "No matching violations found.";
+  } else if (query.trim()) {
+    el("violationStatus").textContent = "Showing "+visibleFindings.length+" of "+findings.length+" violations";
+  } else {
+    el("violationStatus").textContent = "";
+  }
 }
 el("more").onclick = showPage;
+el("findViolation").oninput = renderViolations;
 function clearValidation() {
   findings = [];
+  visibleFindings = [];
   shown = 0;
+  el("findViolation").value = "";
+  el("violationStatus").textContent = "";
   el("reportFile").disabled = true;
   el("violations").replaceChildren();
   el("findings").hidden = true;
@@ -30,7 +49,7 @@ el("validate").onclick = () => {
     findings = issues;
     el("reportFile").disabled = false;
     el("findings").hidden = !issues.length;
-    showPage();
+    renderViolations();
     el("outcome").textContent = issues.length ? issues.length+" violations" : "Response passed";
   } catch (error) {
     el("outcome").textContent = error.message;
