@@ -65,4 +65,27 @@ function swapValues(baseline, candidate) {
   return [candidate, baseline];
 }
 filterReport.swapValues = swapValues;
+async function readJsonFile(file, label) {
+  if (!file) return null;
+  if (typeof file.name === "string" && file.name && !file.name.toLowerCase().endsWith(".json")) {
+    throw Error("Please select a .json file for " + label + ".");
+  }
+  let text;
+  try {
+    if (typeof file.text !== "function") throw Error("File reading is unavailable.");
+    text = await file.text();
+  } catch {
+    throw Error("Could not read the " + label + " file.");
+  }
+  if (!text.trim()) {
+    throw Error("The selected " + label + " file is empty.");
+  }
+  try {
+    JSON.parse(text);
+  } catch {
+    throw Error("Invalid JSON in the selected " + label + " file.");
+  }
+  return text;
+}
+filterReport.readJsonFile = readJsonFile;
 if (typeof module !== "undefined") module.exports = filterReport;

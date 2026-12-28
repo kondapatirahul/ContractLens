@@ -191,3 +191,95 @@ test("swaps when one editor is empty",()=>{
 test("swaps two empty editors",()=>{
   assert.deepEqual(filterReport.swapValues("",""),["",""]);
 });
+
+test("loads valid .json file contents verbatim without reformatting",async()=>{
+  const raw='{\n  "order": 42,   \n  "items": [1, 2]\n}\n';
+  assert.equal(await filterReport.readJsonFile({name:"baseline.json",async text(){ return raw; }},"baseline"),raw);
+  assert.equal(await filterReport.readJsonFile({name:"NEW.JSON",async text(){ return '{"ok":true}'; }},"new response"),'{"ok":true}');
+});
+
+test("returns null when file selection is cancelled",async()=>{
+  assert.equal(await filterReport.readJsonFile(null,"baseline"),null);
+  assert.equal(await filterReport.readJsonFile(undefined,"new response"),null);
+});
+
+test("rejects non-json, empty, invalid JSON, and unreadable files with clear messages",async()=>{
+  await assert.rejects(
+    ()=>filterReport.readJsonFile({name:"notes.txt",async text(){ return '{"a":1}'; }},"baseline"),
+    /Please select a \.json file for baseline\./
+  );
+  await assert.rejects(
+    ()=>filterReport.readJsonFile({name:"empty.json",async text(){ return ""; }},"baseline"),
+    /The selected baseline file is empty\./
+  );
+  await assert.rejects(
+    ()=>filterReport.readJsonFile({name:"spaces.json",async text(){ return "  \n\t  "; }},"new response"),
+    /The selected new response file is empty\./
+  );
+  await assert.rejects(
+    ()=>filterReport.readJsonFile({name:"broken.json",async text(){ return "{bad json"; }},"new response"),
+    /Invalid JSON in the selected new response file\./
+  );
+  await assert.rejects(
+    ()=>filterReport.readJsonFile({name:"locked.json",async text(){ throw Error("EACCES"); }},"baseline"),
+    /Could not read the baseline file\./
+  );
+});
+
+test("loads baseline and candidate files independently and preserves pasted content on errors",async()=>{
+  const fs=require("node:fs");
+  const vm=require("node:vm");
+  const path=require("node:path");
+  const elements=new Map();
+  const makeEl=id=>({
+    id,value:"",textContent:"",hidden:false,disabled:false,children:[],
+    replaceChildren(){ this.children=[]; },
+    append(...nodes){ this.children.push(...nodes); },
+    setAttribute(){},focus(){}
+  });
+  for (const id of [
+    "dashboard","requests","schema","history","account","performance","home",
+    "saveNote","results","query","sort","summary","changeSummary","rows","save",
+    "filters","count","a","b","sample","demo","clear","run","promote","swap",
+    "uploadBase","uploadNew"
+  ]) elements.set(id,makeEl(id));
+  const ctx=vm.createContext({
+    document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
+    window:{addEventListener(){}},
+    location:{hash:"#dashboard"},
+    compare:()=>{ throw Error("Comparison should not run automatically"); },
+    breaking:()=>false,
+    filterReport,
+    summarizeReport:filterReport.summarize,
+    copyJsonPointer:filterReport.copyJsonPointer,
+    swapValues:filterReport.swapValues,
+    readJsonFile:filterReport.readJsonFile
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"ui.js"),"utf8"),ctx);
+
+  const baseRaw='{\n  "order": 1\n}';
+  const nextRaw='{\n  "order": "1",\n  "currency": "INR"\n}';
+  const baseEvent={target:{value:"baseline.json",files:[{name:"baseline.json",async text(){ return baseRaw; }}]}};
+  await elements.get("uploadBase").onchange(baseEvent);
+  assert.equal(elements.get("a").value,baseRaw);
+  assert.equal(elements.get("b").value,"");
+  assert.equal(baseEvent.target.value,"");
+  assert.match(elements.get("summary").textContent,/Loaded baseline from baseline\.json/);
+
+  const nextEvent={target:{value:"next.json",files:[{name:"next.json",async text(){ return nextRaw; }}]}};
+  await elements.get("uploadNew").onchange(nextEvent);
+  assert.equal(elements.get("a").value,baseRaw);
+  assert.equal(elements.get("b").value,nextRaw);
+  assert.equal(nextEvent.target.value,"");
+  assert.match(elements.get("summary").textContent,/Loaded new response from next\.json/);
+
+  const badEvent={target:{value:"bad.json",files:[{name:"bad.json",async text(){ return "{nope"; }}]}};
+  await elements.get("uploadBase").onchange(badEvent);
+  assert.equal(elements.get("a").value,baseRaw);
+  assert.equal(elements.get("b").value,nextRaw);
+  assert.equal(badEvent.target.value,"");
+  assert.match(elements.get("summary").textContent,/Invalid JSON in the selected baseline file\./);
+
+  await elements.get("uploadNew").onchange({target:{value:"",files:[]}});
+  assert.equal(elements.get("b").value,nextRaw);
+});

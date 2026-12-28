@@ -30,6 +30,10 @@ button:hover,.primary:hover{filter:brightness(.93)}
 label{font-weight:650}
 textarea{display:block;width:100%;height:210px;font:15px/1.5 monospace;resize:vertical;margin:8px 0 18px;border:0}
 textarea::placeholder{color:#b4c2de}
+.inputs>div{min-width:0}
+.inputs textarea{margin-bottom:10px}
+.fileUpload{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-bottom:12px}
+.fileUpload input{font-size:13px;padding:6px 10px}
 #filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:24px 0}
 #filters button[aria-pressed=true]{background:#edeaff;border-color:#5144ce;color:#4537b7}
 #changeSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:20px}

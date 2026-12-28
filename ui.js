@@ -173,3 +173,22 @@ el("swap").onclick = () => {
   el("b").value = nextCandidate;
   reset(nextBaseline || nextCandidate ? "Responses swapped. Ready to compare." : "Paste two responses to begin");
 };
+
+function bindUpload(inputId, targetId, label) {
+  el(inputId).onchange = async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await readJsonFile(file, label);
+      if (text === null) return;
+      el(targetId).value = text;
+      reset("Loaded " + label + " from " + file.name + ". Ready to compare.");
+    } catch (error) {
+      el("summary").textContent = error.message;
+    } finally {
+      event.target.value = "";
+    }
+  };
+}
+bindUpload("uploadBase", "a", "baseline");
+bindUpload("uploadNew", "b", "new response");
