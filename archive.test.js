@@ -225,9 +225,10 @@ test("date filtering combines with search and clears via Clear Dates without los
   });
   for (const id of [
     "savedList","historyDelta","historyStatus","findHistory","riskHistory",
-    "historyStart","historyEnd","clearHistoryDates","keepReport","reportName",
-    "saveNote","refreshHistory","wipeHistory"
+    "sortHistory","historyStart","historyEnd","clearHistoryDates","keepReport",
+    "reportName","saveNote","refreshHistory","wipeHistory"
   ]) elements.set(id,makeEl(id));
+  elements.get("sortHistory").value="newest";
   const ctx=vm.createContext({
     archive,
     el:id=>elements.get(id),
@@ -244,7 +245,19 @@ test("date filtering combines with search and clears via Clear Dates without los
   vm.runInContext(fs.readFileSync(path.join(__dirname,"history-ui.js"),"utf8"),ctx);
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(elements.get("savedList").children.length,3);
+  assert.deepEqual(
+    elements.get("savedList").children.map(card=>card.children[0].textContent),
+    ["Cart v1","Orders v2","Orders v1"]
+  );
 
+  elements.get("sortHistory").value="oldest";
+  elements.get("sortHistory").onchange();
+  assert.deepEqual(
+    elements.get("savedList").children.map(card=>card.children[0].textContent),
+    ["Orders v1","Orders v2","Cart v1"]
+  );
+
+  elements.get("sortHistory").value="newest";
   elements.get("historyStart").value="2026-12-15";
   elements.get("historyEnd").value="2026-12-15";
   elements.get("findHistory").value="orders";
@@ -264,4 +277,56 @@ test("date filtering combines with search and clears via Clear Dates without los
   assert.equal(elements.get("historyEnd").value,"");
   assert.equal(elements.get("savedList").children.length,3);
   assert.equal(saved.length,3);
+});
+
+test("history sorting supports newest first, oldest first, equal timestamps, and empty history",()=>{
+  const entries=[
+    archive.snapshot("Middle",[],"2",2000),
+    archive.snapshot("Oldest",[],"1",1000),
+    archive.snapshot("Newest",[],"3",3000)
+  ];
+  const before=entries.map(item=>item.id);
+  assert.deepEqual(
+    archive.sortByTime(entries,"newest").map(item=>item.name),
+    ["Newest","Middle","Oldest"]
+  );
+  assert.deepEqual(
+    archive.sortByTime(entries,"oldest").map(item=>item.name),
+    ["Oldest","Middle","Newest"]
+  );
+  assert.deepEqual(
+    archive.sortByTime(entries).map(item=>item.name),
+    ["Newest","Middle","Oldest"]
+  );
+  assert.deepEqual(entries.map(item=>item.id),before);
+
+  const tied=[
+    archive.snapshot("First",[],"a",5000),
+    archive.snapshot("Second",[],"b",5000),
+    archive.snapshot("Third",[],"c",5000)
+  ];
+  assert.deepEqual(archive.sortByTime(tied,"newest").map(item=>item.name),["First","Second","Third"]);
+  assert.deepEqual(archive.sortByTime(tied,"oldest").map(item=>item.name),["First","Second","Third"]);
+  assert.deepEqual(archive.sortByTime([],"newest"),[]);
+  assert.deepEqual(archive.sortByTime([],"oldest"),[]);
+});
+
+test("history sorting combines with date and search filters without mutating records",()=>{
+  const entries=[
+    archive.snapshot("Orders A",[sample],"1",new Date(2026,11,10,9,0,0,0).getTime()),
+    archive.snapshot("Orders B",[sample],"2",new Date(2026,11,12,15,0,0,0).getTime()),
+    archive.snapshot("Cart C",[],"3",new Date(2026,11,12,20,0,0,0).getTime()),
+    archive.snapshot("Orders D",[sample],"4",new Date(2026,11,14,11,0,0,0).getTime())
+  ];
+  const dated=archive.filterByDate(entries,"2026-12-10","2026-12-12");
+  const filtered=archive.search(dated,"orders","breaks");
+  assert.deepEqual(
+    archive.sortByTime(filtered,"newest").map(item=>item.name),
+    ["Orders B","Orders A"]
+  );
+  assert.deepEqual(
+    archive.sortByTime(filtered,"oldest").map(item=>item.name),
+    ["Orders A","Orders B"]
+  );
+  assert.equal(entries.length,4);
 });

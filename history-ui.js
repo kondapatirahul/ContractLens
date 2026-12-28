@@ -15,7 +15,10 @@ function drawHistory() {
     return;
   }
   el("historyStatus").textContent = savedReports.length ? savedReports.length+" saved" : "No saves yet. Run a dashboard comparison and choose Save report.";
-  const matches = archive.search(dated,el("findHistory").value,el("riskHistory").value);
+  const matches = archive.sortByTime(
+    archive.search(dated,el("findHistory").value,el("riskHistory").value),
+    el("sortHistory").value
+  );
   if (savedReports.length) el("historyStatus").textContent = matches.length+" of "+savedReports.length+" saves";
   if (matches.length) {
     const {changes,breaks} = archive.totals(matches);
@@ -105,6 +108,7 @@ el("refreshHistory").onclick = loadHistory;
 window.addEventListener("focus",loadHistory);
 el("findHistory").oninput = drawHistory;
 el("riskHistory").onchange = drawHistory;
+el("sortHistory").onchange = drawHistory;
 el("historyStart").onchange = drawHistory;
 el("historyEnd").onchange = drawHistory;
 el("clearHistoryDates").onclick = () => {
