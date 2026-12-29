@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ContractLens | API response checks</title>
+<link rel="icon" href="data:,"><title>ContractLens | API response checks</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav><a href="#home">Overview</a><a href="#dashboard">Dashboard</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#history">History</a><a href="#account" id="who">Account</a><a href="#performance">Performance</a></nav></header>
+<nav aria-label="Tools"><a href="#team">My dashboard</a><a href="#overview">Overview</a><a href="#dashboard">Compare</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#suites">Tests</a><a href="#performance">Performance</a><a href="#history">History</a></nav><a href="#account" id="who">Sign in</a></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
-<h1>Catch API changes<br>before <em>release.</em></h1>
-<p>Compare two JSON responses to identify fields that disappeared, changed type, or appeared.</p>
-<div class="actions"><a class="primary" href="#dashboard">Open dashboard &rarr;</a><button id="demo">Try example</button></div></div>
+<h1>Spot breaking<br>API changes<br><em>before release.</em></h1>
+<p>Compare JSON responses, check schemas and run regression tests. Start with a sample or bring your own API.</p>
+<div class="actions"><a class="primary" href="#dashboard">Compare JSON &rarr;</a><a class="primary" href="#team">My dashboard</a><button id="demo">Try example</button></div></div>
 <aside aria-label="Sample comparison">
-<div class="bar"><strong>GET /orders/42</strong><span>EXAMPLE</span></div>
+<div class="bar"><strong>GET /orders/42</strong><span>● SAMPLE DIFF</span></div>
 <pre>{
   "order": <del>42</del> <ins>"42"</ins>,
   "customer": {
-    "name": "Ravi"
+    "name": "Ravi",
     <del>- "phone": "555"</del>
   },
   "paid": true,
@@ -28,11 +28,18 @@
 }</pre>
 <div class="bar"><strong>3 changes</strong><span>2 potential breaks</span></div>
 </aside></div>
-<section class="grid">
-<div><small>01 / INPUT</small><h2>Add responses</h2>Provide a baseline and the latest response. Both stay in this browser tab.</div>
-<div><small>02 / REVIEW</small><h2>Review changes</h2>Filter changes by risk or search nested field paths. Only the first array item is sampled.</div>
-<div><small>03 / SHARE</small><h2>Share findings</h2>Download the full report as JSON with field paths and types. Response values are excluded.</div>
-</section>
+<section id="doors" aria-label="Team portals"></section>
+<section class="grid tools">
+<a href="#overview"><small>01 / RISK</small><h2>Release overview ↗</h2>Track potential breaks across saved reports.</a>
+<a href="#schema"><small>02 / VALIDATION</small><h2>Schema checks ↗</h2>Draft a schema and inspect violations by field.</a>
+<a href="#suites"><small>03 / TESTING</small><h2>Regression runs ↗</h2>Run fixtures offline or check live GET requests.</a>
+</section></main>
+<main id="overview" hidden>
+<small>RELEASE REVIEW</small><div class="bar"><h1>Risk dashboard</h1><a class="primary" href="#dashboard">New comparison →</a></div>
+<p>Saved reports for this profile in this browser. Potential breaks include removals and type changes.</p>
+<div class="bar"><label>Period <select id="period"><option value="0">All saved reports</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><button id="reloadRisk">Refresh</button></div>
+<p id="riskNote" role="status"></p><section class="grid" id="riskCards"></section>
+<section class="inputs"><article><h2>Change breakdown</h2><div id="mix"></div></article><article><h2>Most recent reports</h2><div id="recent"></div><a href="#history">Inspect history →</a></article></section>
 </main>
 <main id="dashboard" hidden>
 <div class="bar"><h1>Response dashboard</h1><div><button id="sample">Load example</button> <button id="clear">Clear</button></div></div>
@@ -50,7 +57,7 @@
 <section id="changeSummary" aria-label="Comparison change summary"></section>
 <section class="savePanel">
 <div class="actions"><input id="reportName" maxlength="80" aria-label="Report label" placeholder="Label, e.g. Orders v2">
-<button id="keepReport">Save comparison report</button><a href="#history">View history</a></div>
+<button id="keepReport">Save comparison report</button><a id="fileIssue" href="#team">Report issue</a><a href="#history">View history</a></div>
 <p>Stores the full change list including field paths, types and counts. Leave sensitive data out of labels and keys.</p>
 <strong role="status" id="saveNote"></strong></section>
 <div id="filters" aria-label="Filter changes" role="group"></div>
@@ -87,31 +94,7 @@
 <label>Variables, one per line<textarea id="envValues" placeholder="id=42"></textarea></label>
 <button id="previewUrl">Preview URL</button><p id="previewText" role="status"></p>
 </details>
-<details class="shelf" id="regressionPanel">
-<summary>Regression tests</summary>
-<p>Provide an array of cases. Each needs a name and expected HTTP status. Add maxMs or schema for extra checks. Offline runs use the supplied fixture values.</p>
-<label>Suite JSON<textarea id="suiteInput" spellcheck="false"></textarea></label>
-<div class="actions"><button id="readSuiteFile">Import suite</button>
-<input type="file" id="suiteFile" accept=".json,application/json" hidden>
-<button id="writeSuite">Save suite</button><button id="exampleSuite">Load example</button>
-<button id="runOffline" class="primary">Run offline</button>
-<button id="exportRun" disabled>Export results</button></div>
-<p>For live runs, select one collection above and match each case name to a saved GET. Current environment inputs apply. No custom headers or cookies are sent.</p>
-<button id="previewRun">Preview live destinations</button>
-<button id="startRun" class="primary">Run live</button>
-<button id="stopRun" disabled>Stop</button>
-<pre id="runTargets" hidden></pre>
-<p role="status" id="suiteNote"></p>
-<div class="actions suiteTools" id="suiteControls" hidden>
-<label for="suiteFilter">Show <select id="suiteFilter" aria-label="Filter regression cases">
-<option value="all">All Cases</option>
-<option value="failed">Failed Only</option>
-<option value="passed">Passed Only</option></select></label>
-<span id="suiteFilterStatus" role="status"></span>
-</div>
-<div id="suiteResults"></div>
-</details>
-<form id="composer">
+<p><a href="#suites">Run regression tests →</a></p><form id="composer">
 <label>Method<select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label>
 <label>Endpoint<input id="endpoint" type="text" required placeholder="https://api.example.com/orders" autocomplete="off"></label>
 <details><summary>Custom headers</summary>
@@ -174,16 +157,19 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <article id="historyDelta" hidden></article>
 <section id="savedList"></section>
 </main>
+<main id="team" hidden><div id="desk"></div><p id="deskNotice" role="status"></p></main>
 <main id="account" hidden>
 <small>LOCAL ACCOUNTS</small>
-<h1>Account</h1>
+<h1 id="authTitle">Sign in</h1>
 <p>Account changes reload this page and clear unsaved work. Guest history stays separate. Profiles share browser storage on this device.</p>
 <p id="accountStatus" role="status"></p>
 <form id="access" hidden>
-<label>Username<input id="loginName" required pattern="[a-zA-Z0-9_\-]{3,32}" autocomplete="username"></label>
-<label>Password<input id="loginPassword" type="password" required minlength="15" maxlength="256" autocomplete="current-password"></label>
+<label>Sign in as <select id="portal"><option>QA</option><option>Developer</option><option>Lead</option><option>Admin</option></select></label>
+<p id="purpose"></p>
+<label>Username<input id="loginName" placeholder="Your username" required pattern="[a-zA-Z0-9_\-]{3,32}" autocomplete="username"></label>
+<label>Password<input id="loginPassword" placeholder="At least 15 characters" type="password" required minlength="15" maxlength="256" autocomplete="current-password"></label>
 <p>Use 3-32 letters, numbers, underscores or hyphens for your name and 15-256 characters for your password.</p>
-<div class="actions"><button class="primary">Sign in</button><button id="register">Create account</button></div>
+<div class="actions"><button id="enter" class="primary">Sign in</button><button id="register">Create QA account</button></div>
 </form>
 <form id="changePassword" hidden>
 <label>Current password<input type="password" id="currentPass" autocomplete="current-password" required maxlength="256"></label>
@@ -191,12 +177,36 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <p>Changing your password signs you out everywhere. Sign back in with your new password.</p>
 <button class="primary">Change password</button>
 </form>
-<button id="logout" hidden>Sign out</button>
+<button id="logout" hidden>Sign out</button><p><a href="#team">Open dashboard →</a></p>
 </main>
-<main id="performance" hidden>
+<main id="suites" hidden><small>TEST RUNNER</small><div class="bar"><h1>Regression dashboard</h1><a href="#performance">View performance →</a></div><article id="regressionPanel">
+
+<p>Provide an array of cases. Each needs a name and expected HTTP status. Add maxMs or schema for extra checks. Offline runs use the supplied fixture values.</p>
+<label>Suite JSON<textarea id="suiteInput" spellcheck="false"></textarea></label>
+<div class="actions"><button id="readSuiteFile">Import suite</button>
+<input type="file" id="suiteFile" accept=".json,application/json" hidden>
+<button id="writeSuite">Save suite</button><button id="exampleSuite">Load example</button>
+<button id="runOffline" class="primary">Run offline</button>
+<button id="exportRun" disabled>Export results</button></div>
+<p>For live runs, select one collection in <a href="#requests">Requests</a> and match each case name to a saved GET. Current environment inputs apply. No custom headers or cookies are sent.</p>
+<button id="previewRun">Preview live destinations</button>
+<button id="startRun" class="primary">Run live</button>
+<button id="stopRun" disabled>Stop</button>
+<pre id="runTargets" hidden></pre>
+<p role="status" id="suiteNote"></p>
+<div class="actions suiteTools" id="suiteControls" hidden>
+<label for="suiteFilter">Show <select id="suiteFilter" aria-label="Filter regression cases">
+<option value="all">All Cases</option>
+<option value="failed">Failed Only</option>
+<option value="passed">Passed Only</option></select></label>
+<span id="suiteFilterStatus" role="status"></span>
+</div>
+<div id="suiteResults"></div>
+</article>
+</main><main id="performance" hidden>
 <small>REGRESSION TESTS</small>
 <h1>Performance</h1>
-<p>Last 100 runs in this tab. Imported points show import time. Cases with identical names are grouped across suites. Reloading clears them. <a href="#requests">Run a suite</a></p>
+<p>Last 100 runs in this tab. Imported points show import time. Cases with identical names are grouped across suites. Reloading clears them. <a href="#suites">Run a suite</a></p>
 <div class="actions">
 <label>Source <select id="metricMode"><option value="live">Live requests</option><option value="offline">Offline fixtures</option></select></label>
 <label><input id="partialRuns" type="checkbox"> Include stopped runs</label>
@@ -241,7 +251,7 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="ui.js"></script>
 <script src="requests.js"></script>
 <script src="schema-ui.js"></script>
-<script src="account-ui.js"></script>
+<script src="portals.js"></script><script src="account-ui.js"></script>
 <script src="history-ui.js"></script>
 <script src="collections.js"></script>
 <script src="collections-ui.js"></script>
@@ -254,5 +264,5 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <script src="report-zip.js"></script>
 <script src="workbook.js"></script>
 <script src="report-ui.js"></script>
-<footer class="reportHint">Reports are generated locally. PDF uses code point escapes for non-ASCII text. Select Excel to preserve Unicode labels.</footer>
+<script src="overview.js"></script><footer class="reportHint">ContractLens &nbsp; / &nbsp; Local workspace &nbsp; · &nbsp; <a href="#account">Account settings</a></footer>
 </body></html>

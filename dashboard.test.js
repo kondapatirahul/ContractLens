@@ -244,8 +244,12 @@ test("loads baseline and candidate files independently and preserves pasted cont
     "uploadBase","uploadNew","formatBase","formatNew"
   ]) elements.set(id,makeEl(id));
   const ctx=vm.createContext({
-    document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
-    window:{addEventListener(){}},
+    document:{
+      getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag),
+      querySelectorAll:selector=>selector==="main" ?
+        ["home","dashboard","requests","schema","history","account","performance"].map(id=>elements.get(id)) : []
+    },
+    window:{addEventListener(){},scrollTo(){}},
     location:{hash:"#dashboard"},
     compare:()=>{ throw Error("Comparison should not run automatically"); },
     breaking:()=>false,
@@ -333,8 +337,12 @@ test("formats editors independently, preserves invalid text, and works with uplo
     "uploadBase","uploadNew","formatBase","formatNew"
   ]) elements.set(id,makeEl(id));
   const ctx=vm.createContext({
-    document:{getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag)},
-    window:{addEventListener(){}},
+    document:{
+      getElementById:id=>elements.get(id),createElement:tag=>makeEl(tag),
+      querySelectorAll:selector=>selector==="main" ?
+        ["home","dashboard","requests","schema","history","account","performance"].map(id=>elements.get(id)) : []
+    },
+    window:{addEventListener(){},scrollTo(){}},
     location:{hash:"#dashboard"},
     compare:()=>{ throw Error("Comparison should not run automatically"); },
     breaking:()=>false,

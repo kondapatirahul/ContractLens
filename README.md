@@ -1,6 +1,19 @@
-# ContractLens
+# ContractLens team edition
 
-Open index.html locally and paste two JSON response bodies. Export a report of changed paths and types. No dependencies or network requests.
+Start with npm start from this folder on Node 22.18 or 24. Open http://127.0.0.1:4173. On first startup save the four auto-generated usernames and passwords printed in the console. They are shown once. Do not share the terminal in a presentation. Change passwords from Account settings.
+
+Local demo workflow
+1. Use #login-QA to compare two responses. Click Report issue, check the field paths, give the issue a title and assign a developer.
+2. Sign out from Account. Use #login-Developer to start the issue and submit a resolution.
+3. Use #login-Lead to review, return or close it. Refresh to see changes from another browser profile.
+4. Use #login-Admin to view the audit log and manage team roles. New self-registered accounts join as QA.
+
+The portals share a local SQLite database in .contractlens. Keep that directory private and backed up. All tabs in one browser profile share a session. Use separate browser profiles for concurrent roles. Personal reports remain browser-local. Guest tools are available without signing in. This is a local demonstration, not a public deployment.
+
+
+Use Node.js 22.18 or 24. Run npm start from the extracted ContractLens folder and open http://127.0.0.1:4173. No npm dependencies required. On Windows you can also double-click Start-ContractLens.cmd. Keep the terminal open. Press Ctrl+C to stop.
+
+Try the sample on the landing page, save the comparison and open Overview. Under Tests load the example and run offline, then open Performance. Live requests depend on the remote server allowing browser access. Use Sign in to register a local profile. Signing in or out clears unsaved work. Browser history is device-local and is not a secure vault.
 
 With Node 22 run node --test or node cli.js baseline.json candidate.json.
 Exit codes: 0 for no detected breaks, 1 for removals or type changes, 2 for input errors.
