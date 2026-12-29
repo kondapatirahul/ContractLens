@@ -9,7 +9,9 @@ async function accountRequest(route,data) {
   return result.user;
 }
 function showAccount(user) {
-  el("who").textContent = user ? user.name : "Account";
+  syncPortal(user);
+  el("who").textContent = user ? user.name : "Sign in";
+  el("authTitle").textContent = user ? "Account settings" : "Welcome back";
   el("changePassword").hidden = !user;
   el("logout").hidden = !user;
   el("access").hidden = !!user;
@@ -40,7 +42,8 @@ el("access").onsubmit = async event => {
   event.preventDefault();
   const route = event.submitter === el("register") ? "register" : "login";
   try {
-    await accountRequest(route,{name:el("loginName").value,password:el("loginPassword").value});
+    await accountRequest(route,{name:el("loginName").value,password:el("loginPassword").value,portal:el("portal").value});
+    history.replaceState(null,"","#team");
     location.reload();
   } catch (error) { accountError(error); }
   finally { el("loginPassword").value = ""; }
@@ -57,7 +60,7 @@ if (hosted) {
     if (profile === undefined) return;
     try {
       const current = await accountRequest("me");
-      if (current?.id !== profile?.id) location.reload();
+      if (current?.id !== profile?.id || current?.role !== profile?.role) location.reload();
     } catch {
       el("accountStatus").textContent = "Cannot reach the local account server.";
     }

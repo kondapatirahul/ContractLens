@@ -3,19 +3,15 @@ let report = [];
 let category = "All";
 
 function route() {
-  const dashboard = location.hash === "#dashboard";
-  el("dashboard").hidden = !dashboard;
-  const requests = location.hash === "#requests";
-  el("requests").hidden = !requests;
-  const schemaPage = location.hash === "#schema";
-  el("schema").hidden = !schemaPage;
-  const historyPage = location.hash === "#history";
-  el("history").hidden = !historyPage;
-  const accountPage = location.hash === "#account";
-  el("account").hidden = !accountPage;
-  const performancePage = location.hash === "#performance";
-  el("performance").hidden = !performancePage;
-  el("home").hidden = performancePage || dashboard || requests || schemaPage || historyPage || accountPage;
+  const pages = Array.from(document.querySelectorAll("main"));
+  const active = pages.find(page=>page.id === (/^#login-(QA|Lead|Admin|Developer)$/.test(location.hash) ? "account" : location.hash.slice(1))) || el("home");
+  for (const page of pages) page.hidden = page !== active;
+  for (const link of document.querySelectorAll("header a")) {
+    if (link.hash === "#"+active.id) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  document.title = active.id === "home" ? "ContractLens | API testing" : active.id+" | ContractLens";
+  window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
 route();
@@ -114,7 +110,8 @@ function run() {
       return reset("Invalid JSON in "+(id === "a" ? "baseline" : "new response"));
     }
   }
-  report = compare(...values);
+  try { report = compare(...values); }
+  catch { return reset("Unable to compare this JSON. Reduce nesting or input size."); }
   el("summary").textContent = report.length+" changes / "+report.filter(breaking).length+" potential breaks";
   renderSummary(report);
   el("filters").replaceChildren();

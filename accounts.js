@@ -14,6 +14,8 @@ function accounts(file) {
   `);
   const lookup = name => db.prepare("SELECT * FROM users WHERE name=?").get(name);
   return {
+    team:require("./team")(db),
+    hasAdmin:()=>!!db.prepare("SELECT id FROM membership WHERE role='Admin'").get(),
     async verify(input,password) {
       const row = lookup(username(input));
       if (!await matches(password,row)) return null;
