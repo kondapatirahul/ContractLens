@@ -1,0 +1,81 @@
+[
+  {
+    "tool": "pointer-lookup",
+    "scenario": "nested order fixture",
+    "input": {
+      "document": {
+        "orders": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ]
+      },
+      "paths": [
+        "/orders/1/id",
+        "/orders/2/id",
+        "/orders"
+      ]
+    },
+    "expect": {
+      "/found": 2,
+      "/missing": 1,
+      "/results/0/value": 2
+    }
+  },
+  {
+    "tool": "json-patch",
+    "scenario": "rename and append",
+    "input": {
+      "document": {
+        "status": "draft",
+        "history": []
+      },
+      "operations": [
+        {
+          "op": "test",
+          "path": "/status",
+          "value": "draft"
+        },
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "approved"
+        },
+        {
+          "op": "add",
+          "path": "/history/-",
+          "value": {
+            "event": "approved"
+          }
+        }
+      ]
+    },
+    "expect": {
+      "/document/status": "approved",
+      "/document/history/0/event": "approved"
+    }
+  },
+  {
+    "tool": "json-inventory",
+    "scenario": "nested response",
+    "input": {
+      "document": {
+        "order": {
+          "items": [
+            {
+              "qty": 1
+            }
+          ],
+          "paid": false
+        }
+      }
+    },
+    "expect": {
+      "/nodes": 6,
+      "/maxDepth": 4
+    }
+  }
+]
