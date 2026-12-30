@@ -83,3 +83,12 @@ Validate mock routes and select deterministic local examples without hosting or 
 - `fixture-match`: Fixture matcher — Find exact method and path matches with ambiguity reporting.
 - `fixture-body-review`: Response fixture body review — Identify bodies attached to statuses that cannot have a response body.
 - `fixture-coverage`: Mock coverage matrix — Compare endpoint requirements with mock status variants.
+
+## Add pagination contract checks
+
+Review offsets, cursor chains and ordering across API response pages.
+
+- `offset-audit`: Offset page audit — Detect gaps, overlaps and inconsistent totals between supplied pages.
+- `cursor-audit`: Cursor chain audit — Check continuity, duplicate cursors and terminal pages in supplied order.
+- `page-order`: Cross-page order check — Check numeric or string ordering across page boundaries.
+- `page-total-review`: Page total consistency — Compare declared totals against observed distinct records and optional snapshot identifiers.
