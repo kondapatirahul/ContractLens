@@ -1,0 +1,47 @@
+[
+  {
+    "tool": "security-header-review",
+    "scenario": "complete set",
+    "input": {
+      "headers": {
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'",
+        "strict-transport-security": "max-age=31536000",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "geolocation=()"
+      }
+    },
+    "expect": {
+      "/missing": 0,
+      "/review": 0
+    }
+  },
+  {
+    "tool": "cache-policy",
+    "scenario": "conflicting cache modes",
+    "input": {
+      "cacheControl": "public,private,no-store"
+    },
+    "expect": {
+      "/findings": [
+        "Conflicting public and private directives"
+      ]
+    }
+  },
+  {
+    "tool": "response-metadata",
+    "scenario": "unexpected 204 body",
+    "input": {
+      "status": 204,
+      "contentType": "application/json",
+      "body": "{}",
+      "contentLength": 5
+    },
+    "expect": {
+      "/issues": [
+        "Status normally has no response body",
+        "Body size differs from declared Content-Length"
+      ]
+    }
+  }
+]
