@@ -100,3 +100,12 @@ Review latency distributions, regressions and endpoint budgets from supplied mea
 - `latency-cohorts`: Latency cohort statistics — Calculate count, mean, median and nearest-rank p95 for endpoint groups.
 - `latency-regression`: Latency regression threshold — Compare baseline and candidate endpoint timings against a relative tolerance.
 - `endpoint-budgets`: Endpoint latency budgets — Evaluate sample counts and limit breaches per configured endpoint.
+
+## Add privacy-aware payload review
+
+Redact named fields, flag credential-like keys without echoing their values and project approved fields.
+
+- `redact-fields`: Redact named fields — Replace matching field values recursively on a copy.
+- `credential-key-review`: Credential key review — Report paths of common credential fields without reporting values; this is not a secret scanner.
+- `field-projection`: Approved field projection — Return only values at explicitly approved JSON Pointer paths.
+- `header-redaction`: Sensitive header redaction — Redact credentials and cookies from a list of header pairs while preserving duplicates and order.
