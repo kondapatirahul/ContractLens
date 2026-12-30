@@ -14,4 +14,5 @@ registry.register(require("./tools/pagination"));
 registry.register(require("./tools/performance"));
 registry.register(require("./tools/redaction"));
 registry.register(require("./tools/dependency_impact"));
+registry.register(require("./tools/traceability"));
 module.exports = registry;
