@@ -1,0 +1,98 @@
+[
+  {
+    "tool": "fixture-match",
+    "scenario": "wrong method excluded",
+    "input": {
+      "request": {
+        "method": "POST",
+        "path": "/orders"
+      },
+      "fixtures": [
+        {
+          "id": "list",
+          "method": "GET",
+          "path": "/orders",
+          "status": 200
+        },
+        {
+          "id": "create",
+          "method": "POST",
+          "path": "/orders",
+          "status": 201
+        }
+      ]
+    },
+    "expect": {
+      "/matches/0/id": "create"
+    }
+  },
+  {
+    "tool": "fixture-body-review",
+    "scenario": "conditional and ordinary response",
+    "input": {
+      "fixtures": [
+        {
+          "id": "cached",
+          "status": 304,
+          "body": "invalid"
+        },
+        {
+          "id": "fresh",
+          "status": 200,
+          "body": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    "expect": {
+      "/violations": [
+        "cached"
+      ],
+      "/reviewed/1/bodyAllowed": true
+    }
+  },
+  {
+    "tool": "fixture-coverage",
+    "scenario": "several endpoint variants",
+    "input": {
+      "required": [
+        {
+          "route": "GET /orders",
+          "statuses": [
+            200,
+            401,
+            500
+          ]
+        },
+        {
+          "route": "POST /orders",
+          "statuses": [
+            201,
+            400
+          ]
+        }
+      ],
+      "fixtures": [
+        {
+          "route": "GET /orders",
+          "status": 200
+        },
+        {
+          "route": "POST /orders",
+          "status": 400
+        },
+        {
+          "route": "GET /orders",
+          "status": 401
+        }
+      ]
+    },
+    "expect": {
+      "/missing": 2,
+      "/rows/1/missing": [
+        201
+      ]
+    }
+  }
+]
