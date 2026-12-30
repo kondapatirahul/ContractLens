@@ -1,0 +1,104 @@
+[
+  {
+    "tool": "offset-audit",
+    "scenario": "unsorted complete pages",
+    "input": {
+      "pages": [
+        {
+          "offset": 2,
+          "ids": [
+            "c"
+          ],
+          "total": 3
+        },
+        {
+          "offset": 0,
+          "ids": [
+            "a",
+            "b"
+          ],
+          "total": 3
+        }
+      ]
+    },
+    "expect": {
+      "/complete": true,
+      "/unique": 3
+    }
+  },
+  {
+    "tool": "cursor-audit",
+    "scenario": "normal chain",
+    "input": {
+      "pages": [
+        {
+          "cursor": null,
+          "next": "a"
+        },
+        {
+          "cursor": "a",
+          "next": "b"
+        },
+        {
+          "cursor": "b",
+          "next": null
+        }
+      ]
+    },
+    "expect": {
+      "/complete": true,
+      "/issues": []
+    }
+  },
+  {
+    "tool": "page-order",
+    "scenario": "strings and empty page",
+    "input": {
+      "direction": "asc",
+      "pages": [
+        [
+          "a",
+          "b"
+        ],
+        [],
+        [
+          "c",
+          "d"
+        ]
+      ]
+    },
+    "expect": {
+      "/values": 4,
+      "/sorted": true
+    }
+  },
+  {
+    "tool": "page-total-review",
+    "scenario": "consistent snapshot across pages",
+    "input": {
+      "pages": [
+        {
+          "total": 4,
+          "ids": [
+            "a",
+            "b"
+          ],
+          "snapshot": "r42"
+        },
+        {
+          "total": 4,
+          "ids": [
+            "c",
+            "d"
+          ],
+          "snapshot": "r42"
+        }
+      ]
+    },
+    "expect": {
+      "/exact": true,
+      "/distinct": 4,
+      "/consistentSnapshots": true
+    }
+  }
+]
