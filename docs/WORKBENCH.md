@@ -51,3 +51,11 @@ Inspect endpoint inventories and JSON OpenAPI operation summaries, detect duplic
 - `openapi-inventory`: OpenAPI operation inventory — Extract methods, paths, operation IDs, status codes and security declarations from supplied OpenAPI JSON. Does not resolve references.
 - `endpoint-duplicates`: Endpoint duplicate analysis — Normalize parameter names in route templates and detect duplicate method-and-path signatures.
 - `operation-coverage`: Endpoint test coverage matrix — Match endpoint IDs with test definitions and flag missing success or error scenarios.
+
+## Add boundary and synthetic case design
+
+Generate numeric and text boundary inputs, pairwise combinations and schema-directed example values for QA planning.
+
+- `numeric-boundaries`: Numeric boundary cases — Generate below, at and above integer limits, classifying each input against the chosen closed range.
+- `string-boundaries`: String boundary cases — Generate deterministic synthetic strings around Unicode code-point length constraints.
+- `pairwise-cases`: Pairwise combination planner — Build deterministic pairwise coverage for small input factor domains using greedy selection from bounded Cartesian candidates.
