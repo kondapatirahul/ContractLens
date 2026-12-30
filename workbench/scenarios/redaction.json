@@ -1,0 +1,91 @@
+[
+  {
+    "tool": "redact-fields",
+    "scenario": "escaped pointer key",
+    "input": {
+      "document": {
+        "a/b": {
+          "token": "fake"
+        }
+      },
+      "keys": [
+        "TOKEN"
+      ]
+    },
+    "expect": {
+      "/paths/0": "/a~1b/token"
+    }
+  },
+  {
+    "tool": "credential-key-review",
+    "scenario": "headers and nested credentials",
+    "input": {
+      "document": {
+        "headers": {
+          "Authorization": "example"
+        },
+        "accounts": [
+          {
+            "password": ""
+          }
+        ]
+      }
+    },
+    "expect": {
+      "/count": 2,
+      "/findings/1/empty": true
+    }
+  },
+  {
+    "tool": "field-projection",
+    "scenario": "public audit projection",
+    "input": {
+      "document": {
+        "id": "request-123",
+        "status": 200,
+        "headers": {
+          "Authorization": "synthetic"
+        }
+      },
+      "paths": [
+        "/id",
+        "/status"
+      ]
+    },
+    "expect": {
+      "/included/0/value": "request-123",
+      "/included/1/value": 200,
+      "/missing": []
+    }
+  },
+  {
+    "tool": "header-redaction",
+    "scenario": "sanitized request snapshot",
+    "input": {
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer example"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "X-API-Key",
+          "value": "fake"
+        },
+        {
+          "name": "X-Request-ID",
+          "value": "req-123"
+        }
+      ],
+      "additional": []
+    },
+    "expect": {
+      "/count": 2,
+      "/headers/3/value": "req-123",
+      "/redacted/1/index": 2
+    }
+  }
+]

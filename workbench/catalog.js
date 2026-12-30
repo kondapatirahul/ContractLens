@@ -12,4 +12,5 @@ registry.register(require("./tools/release_gate"));
 registry.register(require("./tools/mock_fixtures"));
 registry.register(require("./tools/pagination"));
 registry.register(require("./tools/performance"));
+registry.register(require("./tools/redaction"));
 module.exports = registry;
