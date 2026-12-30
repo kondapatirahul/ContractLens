@@ -92,3 +92,11 @@ Review offsets, cursor chains and ordering across API response pages.
 - `cursor-audit`: Cursor chain audit — Check continuity, duplicate cursors and terminal pages in supplied order.
 - `page-order`: Cross-page order check — Check numeric or string ordering across page boundaries.
 - `page-total-review`: Page total consistency — Compare declared totals against observed distinct records and optional snapshot identifiers.
+
+## Add performance regression analysis
+
+Review latency distributions, regressions and endpoint budgets from supplied measurements.
+
+- `latency-cohorts`: Latency cohort statistics — Calculate count, mean, median and nearest-rank p95 for endpoint groups.
+- `latency-regression`: Latency regression threshold — Compare baseline and candidate endpoint timings against a relative tolerance.
+- `endpoint-budgets`: Endpoint latency budgets — Evaluate sample counts and limit breaches per configured endpoint.

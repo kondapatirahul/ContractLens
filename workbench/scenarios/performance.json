@@ -1,0 +1,86 @@
+[
+  {
+    "tool": "latency-cohorts",
+    "scenario": "two endpoints",
+    "input": {
+      "samples": [
+        {
+          "endpoint": "GET /search",
+          "ms": 100
+        },
+        {
+          "endpoint": "GET /search",
+          "ms": 200
+        },
+        {
+          "endpoint": "POST /orders",
+          "ms": 400
+        }
+      ]
+    },
+    "expect": {
+      "/rows/0/mean": 150,
+      "/rows/1/count": 1
+    }
+  },
+  {
+    "tool": "latency-regression",
+    "scenario": "improvement and exact tolerance",
+    "input": {
+      "baseline": [
+        {
+          "endpoint": "a",
+          "ms": 100
+        },
+        {
+          "endpoint": "b",
+          "ms": 200
+        }
+      ],
+      "candidate": [
+        {
+          "endpoint": "a",
+          "ms": 110
+        },
+        {
+          "endpoint": "b",
+          "ms": 100
+        }
+      ],
+      "tolerance": 10
+    },
+    "expect": {
+      "/regressions": [],
+      "/rows/1/deltaPercent": -50
+    }
+  },
+  {
+    "tool": "endpoint-budgets",
+    "scenario": "unconfigured endpoint",
+    "input": {
+      "budgets": [
+        {
+          "endpoint": "a",
+          "maxMs": 100,
+          "minSamples": 1
+        }
+      ],
+      "samples": [
+        {
+          "endpoint": "a",
+          "ms": 99
+        },
+        {
+          "endpoint": "other",
+          "ms": 1
+        }
+      ]
+    },
+    "expect": {
+      "/passed": true,
+      "/unconfigured": [
+        "other"
+      ]
+    }
+  }
+]
