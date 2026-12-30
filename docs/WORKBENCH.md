@@ -109,3 +109,12 @@ Redact named fields, flag credential-like keys without echoing their values and 
 - `credential-key-review`: Credential key review — Report paths of common credential fields without reporting values; this is not a secret scanner.
 - `field-projection`: Approved field projection — Return only values at explicitly approved JSON Pointer paths.
 - `header-redaction`: Sensitive header redaction — Redact credentials and cookies from a list of header pairs while preserving duplicates and order.
+
+## Add dependency impact mapping
+
+Trace changed contracts, consumer coverage and dependency cycles.
+
+- `dependency-impact`: Dependency impact traversal — Find transitive consumers of a changed service with shortest distances.
+- `consumer-coverage`: Consumer contract coverage — List consumer expectations missing from supplied verification evidence.
+- `dependency-cycle`: Dependency cycle review — Find one cycle if a directed service graph is cyclic.
+- `version-sunset`: API version sunset review — Compare version retirement dates and registered consumer usage.

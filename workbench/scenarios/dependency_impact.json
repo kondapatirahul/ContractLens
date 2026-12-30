@@ -1,0 +1,119 @@
+[
+  {
+    "tool": "dependency-impact",
+    "scenario": "shared consumer shortest route",
+    "input": {
+      "changed": [
+        "a"
+      ],
+      "edges": [
+        {
+          "consumer": "b",
+          "provider": "a"
+        },
+        {
+          "consumer": "c",
+          "provider": "a"
+        },
+        {
+          "consumer": "c",
+          "provider": "b"
+        }
+      ]
+    },
+    "expect": {
+      "/impacted/1/distance": 1
+    }
+  },
+  {
+    "tool": "consumer-coverage",
+    "scenario": "duplicate verification does not inflate",
+    "input": {
+      "expected": [
+        {
+          "consumer": "web",
+          "contract": "orders"
+        }
+      ],
+      "verified": [
+        {
+          "consumer": "web",
+          "contract": "orders"
+        },
+        {
+          "consumer": "web",
+          "contract": "orders"
+        }
+      ]
+    },
+    "expect": {
+      "/coverage": 100,
+      "/missing": []
+    }
+  },
+  {
+    "tool": "dependency-cycle",
+    "scenario": "three service loop",
+    "input": {
+      "edges": [
+        {
+          "consumer": "a",
+          "provider": "b"
+        },
+        {
+          "consumer": "b",
+          "provider": "c"
+        },
+        {
+          "consumer": "c",
+          "provider": "a"
+        }
+      ]
+    },
+    "expect": {
+      "/cycle": [
+        "a",
+        "b",
+        "c",
+        "a"
+      ]
+    }
+  },
+  {
+    "tool": "version-sunset",
+    "scenario": "mixed migration states",
+    "input": {
+      "asOf": "2026-12-30",
+      "versions": [
+        {
+          "version": "v1",
+          "sunset": "2026-12-30",
+          "consumers": [
+            "legacy"
+          ]
+        },
+        {
+          "version": "v2",
+          "sunset": "2027-01-15",
+          "consumers": [
+            "mobile"
+          ]
+        },
+        {
+          "version": "v3",
+          "sunset": null,
+          "consumers": [
+            "new"
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "/blocked": [
+        "v1"
+      ],
+      "/rows/1/state": "near sunset",
+      "/rows/2/state": "active"
+    }
+  }
+]

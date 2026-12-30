@@ -13,4 +13,5 @@ registry.register(require("./tools/mock_fixtures"));
 registry.register(require("./tools/pagination"));
 registry.register(require("./tools/performance"));
 registry.register(require("./tools/redaction"));
+registry.register(require("./tools/dependency_impact"));
 module.exports = registry;
