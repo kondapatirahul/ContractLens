@@ -1,0 +1,86 @@
+[
+  {
+    "tool": "flakiness-review",
+    "scenario": "same case across builds",
+    "input": {
+      "runs": [
+        {
+          "name": "checkout",
+          "passed": true
+        },
+        {
+          "name": "checkout",
+          "passed": true
+        },
+        {
+          "name": "checkout",
+          "passed": false
+        }
+      ]
+    },
+    "expect": {
+      "/cases/0/failureRate": 33.33,
+      "/unstable": [
+        "checkout"
+      ]
+    }
+  },
+  {
+    "tool": "status-drift",
+    "scenario": "unchanged status despite repeats",
+    "input": {
+      "baseline": [
+        {
+          "name": "auth",
+          "status": 401
+        },
+        {
+          "name": "auth",
+          "status": 200
+        }
+      ],
+      "candidate": [
+        {
+          "name": "auth",
+          "status": 200
+        },
+        {
+          "name": "auth",
+          "status": 401
+        }
+      ]
+    },
+    "expect": {
+      "/changed": 0
+    }
+  },
+  {
+    "tool": "failure-cohorts",
+    "scenario": "environment comparison",
+    "input": {
+      "observations": [
+        {
+          "cohort": "staging",
+          "passed": false
+        },
+        {
+          "cohort": "local",
+          "passed": true
+        },
+        {
+          "cohort": "staging",
+          "passed": false
+        },
+        {
+          "cohort": "local",
+          "passed": true
+        }
+      ]
+    },
+    "expect": {
+      "/cohorts/0/cohort": "staging",
+      "/cohorts/0/rate": 100,
+      "/overallRate": 50
+    }
+  }
+]

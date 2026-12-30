@@ -59,3 +59,11 @@ Generate numeric and text boundary inputs, pairwise combinations and schema-dire
 - `numeric-boundaries`: Numeric boundary cases — Generate below, at and above integer limits, classifying each input against the chosen closed range.
 - `string-boundaries`: String boundary cases — Generate deterministic synthetic strings around Unicode code-point length constraints.
 - `pairwise-cases`: Pairwise combination planner — Build deterministic pairwise coverage for small input factor domains using greedy selection from bounded Cartesian candidates.
+
+## Add regression cohort diagnostics
+
+Analyze supplied run samples for unstable outcomes, result status drift and cohort failure rates without running network tests.
+
+- `flakiness-review`: Case stability review — Identify cases with both observed pass and fail results across runs; this is a signal rather than proof of flakiness.
+- `status-drift`: Observed HTTP status drift — Compare status distributions across baseline and candidate observations by named test case.
+- `failure-cohorts`: Failure cohort breakdown — Compare counts and failure percentages by environment or suite labels using current supplied observations.

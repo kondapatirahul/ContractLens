@@ -7,4 +7,5 @@ registry.register(require("./tools/http_requests"));
 registry.register(require("./tools/response_policy"));
 registry.register(require("./tools/api_inventory"));
 registry.register(require("./tools/test_design"));
+registry.register(require("./tools/run_diagnostics"));
 module.exports = registry;
