@@ -75,3 +75,11 @@ Evaluate release evidence, severity budgets and dated waivers offline.
 - `release-readiness`: Release readiness — Check required evidence and distinguish missing, failed and passing checks.
 - `severity-budget`: Severity budget — Compare findings against configured severity limits.
 - `waiver-expiry`: Waiver expiry review — Check expiry dates against an explicit review date without consulting the clock.
+
+## Add offline mock fixture review
+
+Validate mock routes and select deterministic local examples without hosting or sending requests.
+
+- `fixture-match`: Fixture matcher — Find exact method and path matches with ambiguity reporting.
+- `fixture-body-review`: Response fixture body review — Identify bodies attached to statuses that cannot have a response body.
+- `fixture-coverage`: Mock coverage matrix — Compare endpoint requirements with mock status variants.
