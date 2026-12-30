@@ -43,3 +43,11 @@ Evaluate supplied response headers, cache directives and content metadata agains
 - `security-header-review`: Response security header review — Review presence of selected browser security headers; absence is advisory, not proof of vulnerability.
 - `cache-policy`: Cache-Control directive review — Parse cache directives and flag contradictory or potentially inappropriate caching for private data.
 - `response-metadata`: Response metadata consistency — Check expected no-content statuses, byte length, JSON parseability and media type.
+
+## Add API catalog and endpoint governance
+
+Inspect endpoint inventories and JSON OpenAPI operation summaries, detect duplicate method-path combinations and untested operations.
+
+- `openapi-inventory`: OpenAPI operation inventory — Extract methods, paths, operation IDs, status codes and security declarations from supplied OpenAPI JSON. Does not resolve references.
+- `endpoint-duplicates`: Endpoint duplicate analysis — Normalize parameter names in route templates and detect duplicate method-and-path signatures.
+- `operation-coverage`: Endpoint test coverage matrix — Match endpoint IDs with test definitions and flag missing success or error scenarios.
