@@ -1,0 +1,77 @@
+[
+  {
+    "tool": "release-readiness",
+    "scenario": "release pending security review",
+    "input": {
+      "required": [
+        "unit",
+        "security",
+        "integration"
+      ],
+      "checks": [
+        {
+          "id": "unit",
+          "state": "pass"
+        },
+        {
+          "id": "security",
+          "state": "pending"
+        },
+        {
+          "id": "integration",
+          "state": "fail"
+        }
+      ]
+    },
+    "expect": {
+      "/ready": false,
+      "/blockers/0/id": "security",
+      "/blockers/1/id": "integration"
+    }
+  },
+  {
+    "tool": "severity-budget",
+    "scenario": "release with explicitly unbounded low findings",
+    "input": {
+      "findings": [
+        "low",
+        "low",
+        "medium"
+      ],
+      "limits": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1
+      }
+    },
+    "expect": {
+      "/ready": true,
+      "/unbounded": [
+        "low"
+      ]
+    }
+  },
+  {
+    "tool": "waiver-expiry",
+    "scenario": "year boundary",
+    "input": {
+      "asOf": "2026-12-31",
+      "waivers": [
+        {
+          "id": "a",
+          "expires": "2027-01-01"
+        },
+        {
+          "id": "b",
+          "expires": "2026-12-01"
+        }
+      ]
+    },
+    "expect": {
+      "/rows/0/days": 1,
+      "/expired": [
+        "b"
+      ]
+    }
+  }
+]

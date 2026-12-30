@@ -67,3 +67,11 @@ Analyze supplied run samples for unstable outcomes, result status drift and coho
 - `flakiness-review`: Case stability review — Identify cases with both observed pass and fail results across runs; this is a signal rather than proof of flakiness.
 - `status-drift`: Observed HTTP status drift — Compare status distributions across baseline and candidate observations by named test case.
 - `failure-cohorts`: Failure cohort breakdown — Compare counts and failure percentages by environment or suite labels using current supplied observations.
+
+## Add release readiness gates
+
+Evaluate release evidence, severity budgets and dated waivers offline.
+
+- `release-readiness`: Release readiness — Check required evidence and distinguish missing, failed and passing checks.
+- `severity-budget`: Severity budget — Compare findings against configured severity limits.
+- `waiver-expiry`: Waiver expiry review — Check expiry dates against an explicit review date without consulting the clock.
