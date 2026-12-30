@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><a class="brand" href="#home"><b>{ }</b> ContractLens</a>
-<nav aria-label="Tools"><a href="#team">My dashboard</a><a href="#overview">Overview</a><a href="#dashboard">Compare</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#suites">Tests</a><a href="#performance">Performance</a><a href="#history">History</a></nav><a href="#account" id="who">Sign in</a></header>
+<nav aria-label="Tools"><a href="#team">My dashboard</a><a href="#overview">Overview</a><a href="#dashboard">Compare</a><a href="#requests">Requests</a><a href="#schema">Schema</a><a href="#suites">Tests</a><a href="#performance">Performance</a><a href="#history">History</a><a href="#workbench">QA workbench</a></nav><a href="#account" id="who">Sign in</a></header>
 <main id="home">
 <div class="hero">
 <div><small>API CONTRACT TESTING</small>
@@ -243,6 +243,24 @@ Use object schemas only. References, patterns and combinations are unsupported.<
 <article><h2>HTTP responses</h2><div id="statusMix" class="actions"></div>
 <p>Missing responses count as failures and have no timing. Expected error statuses can pass.</p></article>
 </main>
+<main id="workbench" hidden>
+<h1>QA workbench</h1>
+<p>Run offline contract analysis against JSON supplied here. Tools do not send network requests or store the input. Keep credentials and personal data out of examples.</p>
+<section class="inputs">
+<article>
+<label for="workbenchSearch">Find a tool</label><input id="workbenchSearch" type="search" placeholder="Search tools">
+<label for="workbenchTool">Tool</label><select id="workbenchTool"></select>
+<p id="workbenchDescription"></p>
+<div class="bar"><label for="workbenchInput">Input JSON</label><button type="button" id="workbenchSample">Load example</button></div>
+<textarea id="workbenchInput" spellcheck="false" rows="16" maxlength="1000000" placeholder="Paste a JSON object"></textarea>
+<div class="actions"><button id="workbenchRun" type="button" class="primary">Analyze</button><button id="workbenchClear" type="button">Clear</button></div>
+<p id="workbenchStatus" role="status"></p>
+</article>
+<article><div class="bar"><h2>Result</h2><button type="button" id="workbenchExport" disabled>Export JSON</button></div><pre id="workbenchOutput" class="workbench-output" aria-live="polite"></pre></article>
+</section></main>
+<script src="workbench/core.js"></script>
+<script src="workbench/registry.js"></script>
+<script src="workbench-ui.js"></script>
 <script src="archive.js"></script>
 <script src="schema.js"></script>
 <script src="client.js"></script>

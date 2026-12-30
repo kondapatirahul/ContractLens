@@ -213,3 +213,6 @@ h1{font-size:28px}
 .kpis h2{font-size:30px;color:var(--tone)}
 @media(max-width:900px){#doors,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#doors a,.kpis article{padding:15px;overflow-wrap:anywhere}}
 
+
+.workbench-output {white-space:pre-wrap;overflow-wrap:anywhere;max-height:75vh;overflow:auto;min-height:12rem}
+#workbench textarea {width:100%;min-height:16rem}
