@@ -1,0 +1,62 @@
+[
+  {
+    "tool": "numeric-boundaries",
+    "scenario": "quantity limit",
+    "input": {
+      "minimum": 0,
+      "maximum": 100
+    },
+    "expect": {
+      "/cases/0/value": -1,
+      "/cases/6/value": 101
+    }
+  },
+  {
+    "tool": "string-boundaries",
+    "scenario": "username limits",
+    "input": {
+      "minLength": 3,
+      "maxLength": 5,
+      "character": "a"
+    },
+    "expect": {
+      "/cases/0/expected": "Reject",
+      "/cases/2/value": "aaa",
+      "/cases/5/value": "aaaaaa"
+    }
+  },
+  {
+    "tool": "pairwise-cases",
+    "scenario": "three binary factors",
+    "input": {
+      "factors": [
+        {
+          "name": "a",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "b",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "c",
+          "values": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "/candidateCount": 8,
+      "/requiredPairs": 12,
+      "/caseCount": 4
+    }
+  }
+]
