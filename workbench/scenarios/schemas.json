@@ -1,0 +1,90 @@
+[
+  {
+    "tool": "schema-infer",
+    "scenario": "array examples",
+    "input": {
+      "samples": [
+        [
+          {
+            "id": 1
+          }
+        ],
+        [
+          {
+            "id": 2,
+            "tag": "new"
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "/schema/type": "array",
+      "/schema/items/required": [
+        "id"
+      ],
+      "/schema/items/properties/tag/type": "string"
+    }
+  },
+  {
+    "tool": "field-coverage",
+    "scenario": "optional customer contact",
+    "input": {
+      "samples": [
+        {
+          "customer": {
+            "email": "example"
+          }
+        },
+        {
+          "customer": {}
+        },
+        {
+          "customer": {
+            "email": null
+          }
+        }
+      ],
+      "paths": [
+        "/customer",
+        "/customer/email"
+      ]
+    },
+    "expect": {
+      "/fields/0/coverage": 100,
+      "/fields/1/coverage": 66.67
+    }
+  },
+  {
+    "tool": "schema-change-review",
+    "scenario": "enum and object policy",
+    "input": {
+      "baseline": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "draft",
+              "active",
+              "closed"
+            ]
+          }
+        }
+      },
+      "candidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "active",
+              "closed"
+            ]
+          }
+        }
+      }
+    },
+    "expect": {
+      "/potentialBreaks": 2
+    }
+  }
+]

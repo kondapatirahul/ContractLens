@@ -19,3 +19,11 @@ Detect exact value changes, compare keyed collections and assess tolerances with
 - `value-diff`: Value-aware JSON diff — Compare full JSON values; optionally ignore exact JSON Pointer paths and apply numeric tolerance.
 - `keyed-compare`: Keyed collection comparison — Compare records by unique string or numeric ID instead of their array position.
 - `array-multiset`: Order-independent array comparison — Compare duplicate-aware item multiplicities without losing repeated records.
+
+## Add multi sample schema engineering
+
+Infer draft schemas across examples, evaluate observed field coverage and compare compatible schema subsets.
+
+- `schema-infer`: Multi-sample schema inference — Draft types and required keys from every sample; mixed types remain unrestricted.
+- `field-coverage`: Observed field coverage — Measure how often specified JSON Pointer fields occur across sample responses.
+- `schema-change-review`: Schema compatibility review — Flag changes in supported object properties, required keys, types, bounds and enum restrictions. Manual review remains necessary.
