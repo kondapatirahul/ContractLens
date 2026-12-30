@@ -1,0 +1,50 @@
+[
+  {
+    "tool": "request-lint",
+    "scenario": "credentials and unsupported method",
+    "input": {
+      "method": "TRACE",
+      "url": "https://user:pass@example.test/orders"
+    },
+    "expect": {
+      "/issues": [
+        "Unsupported method",
+        "Embedded credentials are not allowed"
+      ]
+    }
+  },
+  {
+    "tool": "header-audit",
+    "scenario": "browser controlled and invalid name",
+    "input": {
+      "headers": [
+        {
+          "name": "Cookie",
+          "value": "fake"
+        },
+        {
+          "name": "Bad Header",
+          "value": "x"
+        }
+      ]
+    },
+    "expect": {
+      "/findings/0/issue": "Browser-controlled header",
+      "/findings/1/issue": "Invalid name"
+    }
+  },
+  {
+    "tool": "query-shape",
+    "scenario": "filter request",
+    "input": {
+      "url": "https://example.test/orders?tag=ready&tag=pending&limit=10#docs"
+    },
+    "expect": {
+      "/repeated": [
+        "tag"
+      ],
+      "/fragmentPresent": true,
+      "/total": 3
+    }
+  }
+]

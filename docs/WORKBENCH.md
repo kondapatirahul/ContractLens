@@ -27,3 +27,11 @@ Infer draft schemas across examples, evaluate observed field coverage and compar
 - `schema-infer`: Multi-sample schema inference — Draft types and required keys from every sample; mixed types remain unrestricted.
 - `field-coverage`: Observed field coverage — Measure how often specified JSON Pointer fields occur across sample responses.
 - `schema-change-review`: Schema compatibility review — Flag changes in supported object properties, required keys, types, bounds and enum restrictions. Manual review remains necessary.
+
+## Add request design and URL diagnostics
+
+Inspect prepared requests without network access, verify header syntax and analyze query parameters.
+
+- `request-lint`: Offline request lint — Validate method, URL, body presence and basic request header policy without sending a request.
+- `header-audit`: Request header syntax audit — Check names, control characters and duplicate case-insensitive names; return names only.
+- `query-shape`: URL query shape analysis — Inventory parameter names, repeated names and empty values without returning query values.
