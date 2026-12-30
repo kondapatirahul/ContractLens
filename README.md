@@ -124,3 +124,8 @@ cells over 32767 characters. The files are reports, not importable suites.
 
 To inspect an example, run node examples/export.cjs sample-output with a new
 directory name. Run python examples/check_exports.py sample-output to verify it.
+
+
+## Offline QA workbench
+
+Use the QA workbench navigation link for local contract engineering tools. See [workbench guide](docs/WORKBENCH.md).
