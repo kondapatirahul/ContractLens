@@ -8,4 +8,5 @@ registry.register(require("./tools/response_policy"));
 registry.register(require("./tools/api_inventory"));
 registry.register(require("./tools/test_design"));
 registry.register(require("./tools/run_diagnostics"));
+registry.register(require("./tools/release_gate"));
 module.exports = registry;
