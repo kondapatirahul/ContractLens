@@ -1,0 +1,80 @@
+[
+  {
+    "tool": "openapi-inventory",
+    "scenario": "deprecated endpoint review",
+    "input": {
+      "document": {
+        "paths": {
+          "/v1/orders": {
+            "get": {
+              "operationId": "old",
+              "deprecated": true,
+              "security": [],
+              "responses": {
+                "200": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "expect": {
+      "/operations/0/deprecated": true,
+      "/operations/0/explicitSecurity": true
+    }
+  },
+  {
+    "tool": "endpoint-duplicates",
+    "scenario": "separate versions",
+    "input": {
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/items/{id}"
+        },
+        {
+          "method": "GET",
+          "path": "/v2/items/{id}"
+        }
+      ]
+    },
+    "expect": {
+      "/duplicates": [],
+      "/unique": 2
+    }
+  },
+  {
+    "tool": "operation-coverage",
+    "scenario": "service contract suite",
+    "input": {
+      "endpoints": [
+        "read",
+        "write",
+        "delete"
+      ],
+      "tests": [
+        {
+          "endpoint": "read",
+          "status": 200
+        },
+        {
+          "endpoint": "write",
+          "status": 201
+        },
+        {
+          "endpoint": "write",
+          "status": 409
+        },
+        {
+          "endpoint": "delete",
+          "status": 204
+        }
+      ]
+    },
+    "expect": {
+      "/covered": 3,
+      "/complete": 1,
+      "/coverage": 100
+    }
+  }
+]
