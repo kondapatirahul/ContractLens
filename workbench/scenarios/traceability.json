@@ -1,0 +1,137 @@
+[
+  {
+    "tool": "requirement-matrix",
+    "scenario": "cross cutting test",
+    "input": {
+      "requirements": [
+        "authorization",
+        "logging"
+      ],
+      "tests": [
+        {
+          "id": "integration",
+          "requirements": [
+            "authorization",
+            "logging"
+          ]
+        },
+        {
+          "id": "unit",
+          "requirements": [
+            "authorization"
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "/rows/0/tests": [
+        "integration",
+        "unit"
+      ],
+      "/uncovered": []
+    }
+  },
+  {
+    "tool": "evidence-review",
+    "scenario": "release candidate evidence",
+    "input": {
+      "required": [
+        "auth",
+        "orders",
+        "inventory"
+      ],
+      "minimumRevision": 42,
+      "records": [
+        {
+          "id": "auth",
+          "revision": 42,
+          "result": "pass"
+        },
+        {
+          "id": "orders",
+          "revision": 43,
+          "result": "skip"
+        },
+        {
+          "id": "inventory",
+          "revision": 41,
+          "result": "pass"
+        }
+      ]
+    },
+    "expect": {
+      "/verified": 1,
+      "/blockers": [
+        "orders",
+        "inventory"
+      ]
+    }
+  },
+  {
+    "tool": "risk-priority",
+    "scenario": "tie-break by impact",
+    "input": {
+      "risks": [
+        {
+          "id": "a",
+          "impact": 2,
+          "likelihood": 4,
+          "resolved": false
+        },
+        {
+          "id": "b",
+          "impact": 4,
+          "likelihood": 2,
+          "resolved": false
+        }
+      ]
+    },
+    "expect": {
+      "/unresolved/0/id": "b",
+      "/unresolved/1/id": "a"
+    }
+  },
+  {
+    "tool": "requirement-change-impact",
+    "scenario": "checkout migration",
+    "input": {
+      "changed": [
+        "payment",
+        "audit",
+        "receipt"
+      ],
+      "tests": [
+        {
+          "id": "checkout-flow",
+          "requirements": [
+            "payment",
+            "receipt"
+          ]
+        },
+        {
+          "id": "logging",
+          "requirements": [
+            "audit"
+          ]
+        },
+        {
+          "id": "profile",
+          "requirements": [
+            "identity"
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "/impacted/0/reasons": [
+        "payment",
+        "receipt"
+      ],
+      "/impacted/1/id": "logging",
+      "/unaffected": [
+        "profile"
+      ],
+      "/untested": []
+    }
+  }
+]

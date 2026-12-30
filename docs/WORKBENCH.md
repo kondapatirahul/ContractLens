@@ -118,3 +118,12 @@ Trace changed contracts, consumer coverage and dependency cycles.
 - `consumer-coverage`: Consumer contract coverage — List consumer expectations missing from supplied verification evidence.
 - `dependency-cycle`: Dependency cycle review — Find one cycle if a directed service graph is cyclic.
 - `version-sunset`: API version sunset review — Compare version retirement dates and registered consumer usage.
+
+## Add requirement traceability and risk review
+
+Build requirement-to-test mappings, check evidence and prioritize unresolved risks.
+
+- `requirement-matrix`: Requirement coverage matrix — Map requirement identifiers to distinct test cases and detect orphan references.
+- `evidence-review`: Verification evidence review — Identify missing, failed, skipped or stale verification records.
+- `risk-priority`: Risk prioritization — Sort unresolved risks by impact multiplied by likelihood, with deterministic ties.
+- `requirement-change-impact`: Requirement change impact — Identify tests affected by changed requirements and changed requirements without tests.
