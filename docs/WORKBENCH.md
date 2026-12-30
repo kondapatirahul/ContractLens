@@ -35,3 +35,11 @@ Inspect prepared requests without network access, verify header syntax and analy
 - `request-lint`: Offline request lint — Validate method, URL, body presence and basic request header policy without sending a request.
 - `header-audit`: Request header syntax audit — Check names, control characters and duplicate case-insensitive names; return names only.
 - `query-shape`: URL query shape analysis — Inventory parameter names, repeated names and empty values without returning query values.
+
+## Add response policy checks
+
+Evaluate supplied response headers, cache directives and content metadata against explicit offline review rules.
+
+- `security-header-review`: Response security header review — Review presence of selected browser security headers; absence is advisory, not proof of vulnerability.
+- `cache-policy`: Cache-Control directive review — Parse cache directives and flag contradictory or potentially inappropriate caching for private data.
+- `response-metadata`: Response metadata consistency — Check expected no-content statuses, byte length, JSON parseability and media type.
