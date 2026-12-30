@@ -11,3 +11,11 @@ Resolve JSON Pointers, apply safe test/add/remove/replace operations and produce
 - `pointer-lookup`: JSON Pointer lookup — Resolve a list of JSON Pointer paths; report missing paths separately from null.
 - `json-patch`: Apply JSON Patch subset — Apply add, replace, remove and test atomically on a copy; reject unsupported operations.
 - `json-inventory`: Payload path inventory — Enumerate JSON Pointer paths and types without including actual scalar values.
+
+## Add value aware contract comparison
+
+Detect exact value changes, compare keyed collections and assess tolerances without ignoring entire arrays.
+
+- `value-diff`: Value-aware JSON diff — Compare full JSON values; optionally ignore exact JSON Pointer paths and apply numeric tolerance.
+- `keyed-compare`: Keyed collection comparison — Compare records by unique string or numeric ID instead of their array position.
+- `array-multiset`: Order-independent array comparison — Compare duplicate-aware item multiplicities without losing repeated records.
